@@ -1,10 +1,25 @@
-const API_BASE = '/api';
+/* The API origin is baked in at build time.
+   - Unset (local dev, or same-origin hosting): stays relative, so Vite's dev
+     proxy in vite.config.js forwards /api to the local FastAPI server.
+   - Set (Vercel production): point VITE_API_URL at the deployed backend
+     origin, e.g. https://krishi360-api.onrender.com — no trailing /api. */
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export const API_BASE = `${API_ORIGIN}/api`;
+
+if (import.meta.env.PROD && !API_ORIGIN) {
+  console.warn(
+    'Krishi360: VITE_API_URL is not set, so API calls resolve against this ' +
+      'static origin and will 404. Set it in your Vercel project settings to ' +
+      'the deployed backend origin, then redeploy.',
+  );
+}
 
 export async function recommendCrop(params) {
   const res = await fetch(`${API_BASE}/crop/recommend`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params)
+    body: JSON.stringify(params),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Failed to fetch recommendation' }));
@@ -24,7 +39,7 @@ export async function analyzeCropHealth(file) {
 
   const res = await fetch(`${API_BASE}/health/analyze`, {
     method: 'POST',
-    body: formData
+    body: formData,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Failed to analyze crop leaf' }));
@@ -74,7 +89,8 @@ export async function getProductionSeasons() {
 export async function getProductionAnalytics(filters) {
   const params = new URLSearchParams();
   if (filters.state && filters.state !== 'All') params.append('state', filters.state);
-  if (filters.district && filters.district !== 'All') params.append('district', filters.district);
+  if (filters.district && filters.district !== 'All')
+    params.append('district', filters.district);
   if (filters.crop && filters.crop !== 'All') params.append('crop', filters.crop);
   if (filters.season && filters.season !== 'All') params.append('season', filters.season);
   if (filters.start_year) params.append('start_year', filters.start_year);
@@ -95,7 +111,7 @@ export async function predictYield(data) {
   const res = await fetch(`${API_BASE}/yield/predict`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error('Yield prediction failed');
   return res.json();
@@ -110,7 +126,7 @@ export async function chatAdvisor(message, context, language = 'en') {
   const res = await fetch(`${API_BASE}/advisor`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, context, language })
+    body: JSON.stringify({ message, context, language }),
   });
   if (!res.ok) throw new Error('Advisor request failed');
   return res.json();
@@ -120,7 +136,7 @@ export async function generateReportSummary(reportData) {
   const res = await fetch(`${API_BASE}/report`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(reportData)
+    body: JSON.stringify(reportData),
   });
   return res.json();
 }
@@ -129,7 +145,7 @@ export async function downloadReportPdf(reportData) {
   const res = await fetch(`${API_BASE}/report/pdf`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(reportData)
+    body: JSON.stringify(reportData),
   });
   if (!res.ok) throw new Error('Failed to generate PDF');
   const blob = await res.blob();

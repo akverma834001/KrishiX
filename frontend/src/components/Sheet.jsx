@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 /* ─────────────────────────────────────────────────────────────────
    THE SHEET · shared vocabulary
 
    Every surface in Krishi360 is one herbarium determination sheet:
-   an accession stamp, a determination line, ruled registers, and
-   label paper mounted on the board. Nothing here holds state or
-   fetches — these are the sheet's typographic instruments only.
+ an accession stamp, a determination line, ruled registers, and
+ label paper mounted on the board. Nothing here holds state or
+ fetches — these are the sheet's typographic instruments only.
    ───────────────────────────────────────────────────────────────── */
 
 /** The Krishi360 mark: a pressed specimen held by two mounting straps. */
@@ -21,7 +21,14 @@ export function SheetMark({ size = 28, ...props }) {
       focusable="false"
       {...props}
     >
-      <rect x="0.75" y="0.75" width="30.5" height="30.5" stroke="currentColor" strokeWidth="1.5" />
+      <rect
+        x="0.75"
+        y="0.75"
+        width="30.5"
+        height="30.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <path d="M16 25V13.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       <path
         d="M16 14.2C16 9.9 12.6 6.5 8.3 6.5c0 4.3 3.4 7.7 7.7 7.7Z"
@@ -35,69 +42,41 @@ export function SheetMark({ size = 28, ...props }) {
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <path d="M6 21.5h6M20 21.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M6 21.5h6M20 21.5h6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
-}
-
-/**
- * The lay-down: the sheet's one authored motion. A block settles onto
- * the board and its shadow catches. Content is visible by default —
- * the hidden state exists only while `data-motion="on"`, which the boot
- * script in index.html sets when the viewer has not asked for less motion.
- *
- * `key` re-runs the observer when a page swaps in new blocks.
- */
-export function useLayDown(deps = []) {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (root.dataset.motion !== 'on') return;
-
-    const targets = document.querySelectorAll('.lay:not(.laid), .draw-rule:not(.laid)');
-    if (!targets.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add('laid');
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.06, rootMargin: '0px 0px -6% 0px' }
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
 }
 
 /** Every register sheet opens the same way: accession, determination, summary. */
 export function SheetHeader({ accession, title, summary, stamp, actions, children }) {
   return (
     <header
-      className="border-b px-5 py-7 sm:px-8 lg:px-10 lg:py-9"
+      className="border-b px-6 py-7 sm:px-10 lg:px-16 lg:py-9 xl:px-20 2xl:px-24"
       style={{ borderColor: 'var(--rule-strong)' }}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <p className="label-typed-sm mb-2.5 lay" style={{ color: 'var(--stamp)' }}>
+          <p className="label-typed-sm mb-2.5" style={{ color: 'var(--stamp)' }}>
             {accession}
           </p>
-          <h1 className="determination-sm m-0 lay lay-1" style={{ color: 'var(--ink)' }}>
+          <h1 className="determination-sm m-0" style={{ color: 'var(--ink)' }}>
             {title}
           </h1>
           {summary ? (
             <p
-              className="mt-3.5 mb-0 text-[0.9375rem] leading-[1.6] lay lay-2"
+              className="mt-3.5 mb-0 text-[0.9375rem] leading-[1.6]"
               style={{ color: 'var(--ink-soft)', maxWidth: '64ch' }}
             >
               {summary}
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end lay lay-2">
+        <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
           {stamp ? <span className="stamp stamp-ink">{stamp}</span> : null}
           {actions}
         </div>
@@ -108,7 +87,11 @@ export function SheetHeader({ accession, title, summary, stamp, actions, childre
 }
 
 export function SheetBody({ children, className = '' }) {
-  return <div className={`px-5 py-8 sm:px-8 lg:px-10 lg:py-10 ${className}`}>{children}</div>;
+  return (
+    <div className={`px-6 py-8 sm:px-10 lg:px-16 lg:py-10 xl:px-20 2xl:px-24 ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 /** A mounted panel: label paper laid on the board, with its ruled header. */
@@ -226,7 +209,10 @@ export function Unavailable({ what, why, fix }) {
       <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
         {what} could not be read
       </p>
-      <p className="mt-2 mb-0 text-[0.8125rem] leading-[1.6]" style={{ color: 'var(--ink-soft)' }}>
+      <p
+        className="mt-2 mb-0 text-[0.8125rem] leading-[1.6]"
+        style={{ color: 'var(--ink-soft)' }}
+      >
         {why}
         {fix ? ` ${fix}` : ''}
       </p>
@@ -237,7 +223,10 @@ export function Unavailable({ what, why, fix }) {
 /** A note in the margin — a caveat travelling with the reading it qualifies. */
 export function Marginal({ children, tone = 'var(--ink-faint)', className = '' }) {
   return (
-    <p className={`mt-3 mb-0 text-[0.75rem] leading-[1.55] ${className}`} style={{ color: tone }}>
+    <p
+      className={`mt-3 mb-0 text-[0.75rem] leading-[1.55] ${className}`}
+      style={{ color: tone }}
+    >
       {children}
     </p>
   );

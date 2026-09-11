@@ -1,10 +1,59 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  TrendingUp, Calculator, ShieldCheck, AlertCircle, 
-  ArrowRight, Compass, Sparkles, BarChart2 
-} from 'lucide-react';
-import { predictYield, getProductionStates, getProductionDistricts, getProductionCrops } from '../services/api';
+import { TrendingUp, AlertCircle, ArrowRight } from 'lucide-react';
+import {
+  predictYield,
+  getProductionStates,
+  getProductionDistricts,
+  getProductionCrops,
+} from '../services/api';
 import { useFarm } from '../context/FarmContext';
+import { SheetHeader, SheetBody, Panel, SectionRule, Marginal } from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
+
+/* ─────────────────────────────────────────────────────────────────
+   SHEET 05 · YIELD ESTIMATION
+   The regressor answers with a figure and, next to it, the district's
+ own multi-decade average — so the estimate can be argued with.
+   ───────────────────────────────────────────────────────────────── */
+
+const SEASONS = ['Kharif', 'Rabi', 'Whole Year', 'Summer', 'Winter', 'Autumn'];
+
+function Selector({ label, value, options, onChange }) {
+  return (
+    <label className="block">
+      <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
+        {label}
+      </span>
+      <select className="field-box" value={value} onChange={onChange}>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Measure({ label, range, ...input }) {
+  return (
+    <label className="block">
+      <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
+        {label}
+      </span>
+      <input className="field-box" {...input} />
+      {range ? (
+        <span
+          className="label-typed-sm mt-1.5 block"
+          style={{ color: 'var(--rule-strong)', letterSpacing: '0.08em' }}
+        >
+          {range}
+        </span>
+      ) : null}
+    </label>
+  );
+}
 
 export default function YieldPage({ onNavigate }) {
   const { farmInfo, setFarmInfo, setLatestYield } = useFarm();
@@ -19,7 +68,7 @@ export default function YieldPage({ onNavigate }) {
     crop: farmInfo.currentCrop || 'Wheat',
     season: 'Rabi',
     area: farmInfo.area || 3.5,
-    year: 2024
+    year: 2024,
   });
 
   const [result, setResult] = useState(null);
@@ -27,28 +76,34 @@ export default function YieldPage({ onNavigate }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    getProductionStates().then(setStates).catch(() => {});
+    getProductionStates()
+      .then(setStates)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (formData.state) {
-      getProductionDistricts(formData.state).then(dList => {
-        setDistricts(dList);
-        if (!dList.includes(formData.district)) {
-          setFormData(prev => ({ ...prev, district: dList[0] || '' }));
-        }
-      }).catch(() => {});
+      getProductionDistricts(formData.state)
+        .then((dList) => {
+          setDistricts(dList);
+          if (!dList.includes(formData.district)) {
+            setFormData((prev) => ({ ...prev, district: dList[0] || '' }));
+          }
+        })
+        .catch(() => {});
     }
   }, [formData.state]);
 
   useEffect(() => {
     if (formData.state) {
-      getProductionCrops(formData.state, formData.district).then(cList => {
-        setCrops(cList);
-        if (!cList.includes(formData.crop)) {
-          setFormData(prev => ({ ...prev, crop: cList[0] || 'Wheat' }));
-        }
-      }).catch(() => {});
+      getProductionCrops(formData.state, formData.district)
+        .then((cList) => {
+          setCrops(cList);
+          if (!cList.includes(formData.crop)) {
+            setFormData((prev) => ({ ...prev, crop: cList[0] || 'Wheat' }));
+          }
+        })
+        .catch(() => {});
     }
   }, [formData.state, formData.district]);
 
@@ -68,287 +123,343 @@ export default function YieldPage({ onNavigate }) {
     }
   };
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      
-      {/* Header */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mb-2">
-          <span>STATISTICAL REGRESSION ENGINE</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Yield Intelligence &amp; Harvest Estimation
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Estimate harvest yield using our Random Forest regressor trained on 246K+ Indian agricultural records.
-        </p>
-      </div>
+  const above = result && result.difference_from_average_percent >= 0;
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Form */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-emerald-600" />
-              <span>Field Parameters</span>
-            </h2>
-            <span className="text-[11px] text-slate-400 font-medium">Random Forest (R² = 0.898)</span>
+  return (
+    <div className="relative z-0 w-full">
+      <Bloom sheet="yield" />
+      <Glassine sheet="yield" />
+      <SheetHeader
+        accession="Statistical regression engine · KX-05"
+        title="Yield intelligence & harvest estimation"
+        summary="Estimate harvest yield with a Random Forest regressor fitted on 246,091 Indian agricultural survey records — reported next to the district's own historical average, never on its own."
+        stamp="R² = 0.898"
+      />
+
+      <SheetBody>
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          {/* ══ The entry register ═══════════════════════════════ */}
+          <div className="lg:col-span-5">
+            <Panel title="Field parameters" note="Random Forest · R² 0.898">
+              <form onSubmit={handlePredict}>
+                <SectionRule title="Accession" note="Location" />
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <Selector
+                    label="State"
+                    value={formData.state}
+                    options={states}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, state: e.target.value }))
+                    }
+                  />
+                  <Selector
+                    label="District"
+                    value={formData.district}
+                    options={districts}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, district: e.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className="mt-8">
+                  <SectionRule title="What is standing" note="Crop & season" />
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    <Selector
+                      label="Target crop"
+                      value={formData.crop}
+                      options={crops}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, crop: e.target.value }))
+                      }
+                    />
+                    <Selector
+                      label="Season"
+                      value={formData.season}
+                      options={SEASONS}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, season: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-8">
+                  <SectionRule title="Extent" note="Area & year" />
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    <Measure
+                      label="Cultivated area"
+                      range="Hectares"
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      value={formData.area}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          area: parseFloat(e.target.value) || 1,
+                        }))
+                      }
+                    />
+                    <Measure
+                      label="Crop year"
+                      range="1997 – 2024"
+                      type="number"
+                      value={formData.year}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          year: parseInt(e.target.value) || 2024,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div
+                    className="mt-7 flex items-start gap-2.5 border-l-2 py-2 pl-4"
+                    style={{ borderColor: 'var(--stamp)' }}
+                    role="alert"
+                  >
+                    <AlertCircle
+                      width={15}
+                      height={15}
+                      className="mt-0.5 shrink-0"
+                      style={{ color: 'var(--stamp)' }}
+                    />
+                    <span
+                      className="text-[0.8125rem] leading-[1.55]"
+                      style={{ color: 'var(--stamp)' }}
+                    >
+                      {error}
+                    </span>
+                  </div>
+                )}
+
+                <button type="submit" disabled={loading} className="btn btn-ink mt-8 w-full">
+                  {loading ? 'Calculating regression estimates…' : 'Estimate the harvest'}
+                  {!loading && <TrendingUp width={15} height={15} />}
+                </button>
+              </form>
+            </Panel>
           </div>
 
-          <form onSubmit={handlePredict} className="space-y-4">
-            
-            {/* State & District */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  State
-                </label>
-                <select
-                  value={formData.state}
-                  onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+          {/* ══ The estimate ═════════════════════════════════════ */}
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            {!result && !loading && (
+              <div
+                className="grain-sunk border p-10 text-center sm:p-14"
+                style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
+              >
+                <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
+                  Awaiting estimate
+                </p>
+                <h3 className="determination-xs mt-4 mb-0" style={{ color: 'var(--ink)' }}>
+                  No figure has been entered on this sheet.
+                </h3>
+                <p
+                  className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
+                  style={{ color: 'var(--ink-soft)', maxWidth: '48ch' }}
                 >
-                  {states.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  District
-                </label>
-                <select
-                  value={formData.district}
-                  onChange={(e) => setFormData(prev => ({ ...prev, district: e.target.value }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  Set the state, district, crop and extent, then estimate the harvest to see the
+                  model's figure against the district's own historical benchmark.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handlePredict()}
+                  className="btn btn-sheet btn-sm mt-7"
                 >
-                  {districts.map(d => <option key={d} value={d}>{d}</option>)}
-                </select>
-              </div>
-            </div>
-
-            {/* Crop & Season */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Target Crop
-                </label>
-                <select
-                  value={formData.crop}
-                  onChange={(e) => setFormData(prev => ({ ...prev, crop: e.target.value }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                >
-                  {crops.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Agricultural Season
-                </label>
-                <select
-                  value={formData.season}
-                  onChange={(e) => setFormData(prev => ({ ...prev, season: e.target.value }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                >
-                  <option value="Kharif">Kharif</option>
-                  <option value="Rabi">Rabi</option>
-                  <option value="Whole Year">Whole Year</option>
-                  <option value="Summer">Summer</option>
-                  <option value="Winter">Winter</option>
-                  <option value="Autumn">Autumn</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Area & Year */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Cultivated Area (Hectares)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  value={formData.area}
-                  onChange={(e) => setFormData(prev => ({ ...prev, area: parseFloat(e.target.value) || 1 }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Crop Year
-                </label>
-                <input
-                  type="number"
-                  value={formData.year}
-                  onChange={(e) => setFormData(prev => ({ ...prev, year: parseInt(e.target.value) || 2024 }))}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+                  Run with current values
+                </button>
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-            >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Calculating Regression Estimates...</span>
-                </>
-              ) : (
-                <>
-                  <TrendingUp className="w-4 h-4" />
-                  <span>Estimate Yield &amp; Total Production</span>
-                </>
-              )}
-            </button>
-
-          </form>
-        </div>
-
-        {/* Right Output */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          {!result && !loading && (
-            <div className="p-12 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center space-y-3">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                <BarChart2 className="w-8 h-8" />
-              </div>
-              <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
-                Ready for Yield Estimation
-              </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                Select your state, district, crop, and farm area, then click <strong>"Estimate Yield &amp; Total Production"</strong> to view model estimates vs historical state benchmarks.
-              </p>
-              <button
-                type="button"
-                onClick={() => handlePredict()}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 cursor-pointer shadow-xs"
-              >
-                Run with Current Values
-              </button>
-            </div>
-          )}
-
-          {result && (
-            <div className="space-y-6 animate-in fade-in">
-              
-              {/* Output Header Card */}
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-xl shadow-emerald-800/20 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-white">
-                    AI ESTIMATED PRODUCTION
-                  </span>
-                  <span className="text-xs text-emerald-100 font-mono">
-                    {result.crop} • {result.season}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <span className="text-xs text-emerald-100 font-medium">Estimated Yield</span>
-                    <div className="text-3xl sm:text-4xl font-black mt-0.5">
-                      {result.estimated_yield_tonnes_per_ha} <span className="text-lg font-normal text-emerald-200">t/ha</span>
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-xs text-emerald-100 font-medium">Estimated Harvest</span>
-                    <div className="text-3xl sm:text-4xl font-black mt-0.5">
-                      {result.estimated_production_tonnes} <span className="text-lg font-normal text-emerald-200">tonnes</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <div className="text-emerald-100">
-                    Location: <strong>{result.district}, {result.state}</strong> ({result.cultivated_area_hectares} ha)
-                  </div>
-                  <div className="font-semibold text-emerald-200">
-                    {result.trend} ({result.difference_from_average_percent > 0 ? '+' : ''}{result.difference_from_average_percent}%)
-                  </div>
-                </div>
-              </div>
-
-              {/* Benchmark Comparison Card */}
-              <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Historical Regional Benchmark Comparison
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
-                    <span className="text-xs text-slate-500">Historical State Average</span>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">
-                      {result.historical_average_yield} <span className="text-xs font-normal text-slate-400">t/ha</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block">
-                      Based on {result.historical_records_basis} surveyed seasons
-                    </span>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
-                    <span className="text-xs text-slate-500">Model Performance</span>
-                    <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                      R² = {result.model_metadata?.r2_score}
-                    </div>
-                    <span className="text-[10px] text-slate-400 block">
-                      MAE: {result.model_metadata?.mae} tonnes/ha on test records
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
-                  <div className="font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Agronomic Yield Insight</span>
-                  </div>
-                  <p className="leading-relaxed text-[11px]">
-                    Expected output is {result.difference_from_average_percent >= 0 ? 'favorable compared to' : 'slightly below'} regional multi-year averages. Maintaining scheduled irrigation and balanced basal NPK will help realize optimal potential.
-                  </p>
-                </div>
-
-                <div className="pt-2 flex items-center justify-between">
-                  <span className="text-xs text-slate-500">
-                    Next: Ask KrishiMitra AI for conversational recommendations.
-                  </span>
-                  <button
-                    onClick={() => onNavigate('advisor')}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            {result && (
+              <>
+                {/* ── The two readings, at scale ─────────────── */}
+                <section className="field-ink p-6 sm:p-8">
+                  <div
+                    className="mb-7 flex flex-wrap items-baseline justify-between gap-3 border-b pb-3"
+                    style={{ borderColor: 'var(--on-ink-rule)' }}
                   >
-                    <span>Open AI Advisor</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                    <span className="label-typed" style={{ color: 'var(--specimen-hi)' }}>
+                      Estimated production
+                    </span>
+                    <span className="label-typed-sm" style={{ color: 'var(--on-ink-soft)' }}>
+                      {result.crop} · {result.season}
+                    </span>
+                  </div>
+
+                  <dl className="m-0 grid gap-8 sm:grid-cols-2">
+                    <div>
+                      <dt
+                        className="label-typed-sm m-0"
+                        style={{ color: 'var(--on-ink-soft)' }}
+                      >
+                        Estimated yield
+                      </dt>
+                      <dd className="reading m-0 mt-3" style={{ color: 'var(--on-ink)' }}>
+                        <span
+                          style={{
+                            fontSize: 'clamp(2.25rem, 5vw, 3rem)',
+                            fontWeight: 600,
+                            lineHeight: 1,
+                          }}
+                        >
+                          {result.estimated_yield_tonnes_per_ha}
+                        </span>
+                        <span
+                          className="label-typed-sm"
+                          style={{ color: 'var(--on-ink-soft)' }}
+                        >
+                          t/ha
+                        </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt
+                        className="label-typed-sm m-0"
+                        style={{ color: 'var(--on-ink-soft)' }}
+                      >
+                        Estimated harvest
+                      </dt>
+                      <dd className="reading m-0 mt-3" style={{ color: 'var(--on-ink)' }}>
+                        <span
+                          style={{
+                            fontSize: 'clamp(2.25rem, 5vw, 3rem)',
+                            fontWeight: 600,
+                            lineHeight: 1,
+                          }}
+                        >
+                          {result.estimated_production_tonnes}
+                        </span>
+                        <span
+                          className="label-typed-sm"
+                          style={{ color: 'var(--on-ink-soft)' }}
+                        >
+                          tonnes
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div
+                    className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-5"
+                    style={{ borderColor: 'var(--on-ink-rule)' }}
+                  >
+                    <p className="label-typed-sm m-0" style={{ color: 'var(--on-ink-soft)' }}>
+                      {result.district}, {result.state} · {result.cultivated_area_hectares} ha
+                    </p>
+                    <p
+                      className="label-typed m-0"
+                      style={{ color: above ? 'var(--specimen-hi)' : 'var(--stamp)' }}
+                    >
+                      {result.trend} ({result.difference_from_average_percent > 0 ? '+' : ''}
+                      {result.difference_from_average_percent}%)
+                    </p>
+                  </div>
+                </section>
+
+                {/* ── What it is being set against ───────────── */}
+                <Panel
+                  title="Historical benchmark comparison"
+                  note={`${result.historical_records_basis} surveyed seasons`}
+                >
+                  <div
+                    className="grid gap-px sm:grid-cols-2"
+                    style={{ background: 'var(--rule)' }}
+                  >
+                    <div className="p-5" style={{ background: 'var(--sheet-sunk)' }}>
+                      <p className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                        Historical state average
+                      </p>
+                      <p className="reading m-0 mt-2.5" style={{ color: 'var(--ink)' }}>
+                        <span style={{ fontSize: '1.75rem', fontWeight: 500, lineHeight: 1 }}>
+                          {result.historical_average_yield}
+                        </span>
+                        <span className="label-typed-sm" style={{ color: 'var(--ink-faint)' }}>
+                          t/ha
+                        </span>
+                      </p>
+                      <p
+                        className="label-typed-sm mt-3 mb-0"
+                        style={{ color: 'var(--ink-faint)' }}
+                      >
+                        {result.historical_records_basis} surveyed seasons
+                      </p>
+                    </div>
+
+                    <div className="p-5" style={{ background: 'var(--sheet-sunk)' }}>
+                      <p className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                        Model performance
+                      </p>
+                      <p className="reading m-0 mt-2.5" style={{ color: 'var(--determ)' }}>
+                        <span style={{ fontSize: '1.75rem', fontWeight: 500, lineHeight: 1 }}>
+                          R² {result.model_metadata?.r2_score}
+                        </span>
+                      </p>
+                      <p
+                        className="label-typed-sm mt-3 mb-0"
+                        style={{ color: 'var(--ink-faint)' }}
+                      >
+                        MAE {result.model_metadata?.mae} t/ha on held-out records
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="mt-7 border-l-2 py-1 pl-4"
+                    style={{ borderColor: 'var(--determ)' }}
+                  >
+                    <p className="label-typed-sm m-0" style={{ color: 'var(--determ)' }}>
+                      Agronomic yield insight
+                    </p>
+                    <p
+                      className="mt-2 mb-0 text-[0.875rem] leading-[1.65]"
+                      style={{ color: 'var(--ink-soft)' }}
+                    >
+                      Expected output is {above ? 'favourable against' : 'slightly below'} the
+                      regional multi-year average. Maintaining scheduled irrigation and a
+                      balanced basal NPK is what closes the gap between an estimate and a
+                      harvest.
+                    </p>
+                  </div>
+
+                  <div
+                    className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+                    style={{ borderColor: 'var(--rule-strong)' }}
+                  >
+                    <span className="label-typed-sm" style={{ color: 'var(--ink-faint)' }}>
+                      Next · put the figure to the advisor
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('advisor')}
+                      className="btn btn-ink btn-sm"
+                    >
+                      Open the AI advisor
+                      <ArrowRight width={14} height={14} />
+                    </button>
+                  </div>
+                </Panel>
+
+                {/* ── The caveat that travels with the reading ─ */}
+                <div
+                  className="border-l-2 py-1 pl-4"
+                  style={{ borderColor: 'var(--rule-strong)' }}
+                  role="note"
+                >
+                  <p className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                    Responsible AI notice
+                  </p>
+                  <Marginal>{result.disclaimer}</Marginal>
                 </div>
-
-              </div>
-
-              {/* Responsible AI Disclaimer (Prompt #15: Never guaranteed) */}
-              <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                <p>
-                  <strong>Responsible AI Notice:</strong> {result.disclaimer}
-                </p>
-              </div>
-
-            </div>
-          )}
-
+              </>
+            )}
+          </div>
         </div>
-
-      </div>
-
+      </SheetBody>
     </div>
   );
 }

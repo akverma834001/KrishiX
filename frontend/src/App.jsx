@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useLayDown } from './components/Sheet';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { FarmProvider } from './context/FarmContext';
@@ -29,9 +28,6 @@ export default function App() {
 
   const [activeRoute, setActiveRoute] = useState(getInitialRoute);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-
-  // The lay-down: settle each sheet's blocks onto the board as they scroll in.
-  useLayDown([activeRoute]);
 
   // Sync route changes with URL hash
   const navigate = (route) => {
@@ -89,7 +85,6 @@ export default function App() {
       <LanguageProvider>
         <FarmProvider>
           <div className="flex min-h-screen flex-col">
-
             {/* The cabinet rail — the register index */}
             <Navbar
               activeRoute={activeRoute}
@@ -98,9 +93,7 @@ export default function App() {
             />
 
             {/* The sheet itself */}
-            <main className="w-full flex-1">
-              {renderCurrentPage()}
-            </main>
+            <main className="w-full flex-1">{renderCurrentPage()}</main>
 
             {/* The sheet's colophon */}
             <Footer onNavigate={navigate} />
@@ -111,7 +104,6 @@ export default function App() {
               onClose={() => setDemoModalOpen(false)}
               onSelectDemo={handleSelectDemo}
             />
-
           </div>
         </FarmProvider>
       </LanguageProvider>

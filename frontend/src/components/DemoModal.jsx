@@ -3,7 +3,7 @@ import { X, ArrowRight } from 'lucide-react';
 import { useFarm } from '../context/FarmContext';
 
 /* The prepared specimens. Four sheets already determined, laid out so an
-   evaluator can pull one and watch the instruments read it. */
+ evaluator can pull one and watch the instruments read it. */
 
 export default function DemoModal({ isOpen, onClose, onSelectDemo }) {
   const { loadDemoScenario } = useFarm();
@@ -105,9 +105,9 @@ export default function DemoModal({ isOpen, onClose, onSelectDemo }) {
             className="mt-3 mb-0 text-[0.875rem] leading-[1.6]"
             style={{ color: 'var(--ink-soft)', maxWidth: '62ch' }}
           >
-            Each scenario loads real parameters from a verified dataset into the active
-            farm context, then opens the engine that determines them. Every preset is
-            labelled as demo data on the sheet it lands on.
+            Each scenario loads real parameters from a verified dataset into the active farm
+            context, then opens the engine that determines them. Every preset is labelled as
+            demo data on the sheet it lands on.
           </p>
 
           {/* ── The specimens ───────────────────────────────────── */}

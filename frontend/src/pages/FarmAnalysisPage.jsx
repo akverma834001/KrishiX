@@ -1,21 +1,96 @@
 import React, { useState } from 'react';
-import { 
-  Sprout, Activity, BarChart3, TrendingUp, ShieldCheck, 
-  FileDown, CheckCircle2, ChevronRight, ArrowLeft, ArrowRight, 
-  Sparkles, AlertTriangle, Printer, Layers, Compass
-} from 'lucide-react';
-import { 
-  recommendCrop, analyzeCropHealth, analyzeSampleLeaf, 
-  predictYield, downloadReportPdf 
+import { Sprout, Activity, BarChart3, TrendingUp, FileDown, ArrowRight } from 'lucide-react';
+import {
+  recommendCrop,
+  analyzeSampleLeaf,
+  predictYield,
+  downloadReportPdf,
 } from '../services/api';
 import { useFarm } from '../context/FarmContext';
+import { SheetHeader, SheetBody, Row, SectionRule, Chip, Marginal } from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
+
+/* ─────────────────────────────────────────────────────────────────
+   SHEET 07 · THE COMPLETE DETERMINATION
+   Six stages, worked in order, ending in one signed advisory that
+ leaves the platform as a PDF. Each stage is a numbered folio on
+ the same sheet — the register never loses what came before.
+   ───────────────────────────────────────────────────────────────── */
+
+/** A measurement field on a workflow folio. */
+function Measure({ label, range, ...input }) {
+  return (
+    <label className="block">
+      <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
+        {label}
+      </span>
+      <input className="field-box" {...input} />
+      {range ? (
+        <span
+          className="label-typed-sm mt-1.5 block"
+          style={{ color: 'var(--rule-strong)', letterSpacing: '0.08em' }}
+        >
+          {range}
+        </span>
+      ) : null}
+    </label>
+  );
+}
+
+/** The heading every folio opens with. */
+function Folio({ no, title, summary }) {
+  return (
+    <div className="mb-8">
+      <p className="label-typed-sm m-0 mb-3" style={{ color: 'var(--stamp)' }}>
+        Folio {no} of 06
+      </p>
+      <h2 className="determination-sm m-0" style={{ color: 'var(--ink)', maxWidth: '24ch' }}>
+        {title}
+      </h2>
+      {summary ? (
+        <p
+          className="mt-4 mb-0 text-[0.9375rem] leading-[1.65]"
+          style={{ color: 'var(--ink-soft)', maxWidth: '66ch' }}
+        >
+          {summary}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The bar that closes each folio: back on the left, onward on the right. */
+function FolioFoot({ onBack, children }) {
+  return (
+    <div
+      className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+      style={{ borderColor: 'var(--rule-strong)' }}
+    >
+      {onBack ? (
+        <button type="button" onClick={onBack} className="btn btn-outline btn-sm">
+          ← Back
+        </button>
+      ) : (
+        <span />
+      )}
+      {children}
+    </div>
+  );
+}
 
 export default function FarmAnalysisPage({ onNavigate }) {
-  const { 
-    farmInfo, setFarmInfo, soilParams, setSoilParams, 
-    latestRecommendation, setLatestRecommendation, 
-    latestHealth, setLatestHealth, 
-    latestYield, setLatestYield 
+  const {
+    farmInfo,
+    setFarmInfo,
+    soilParams,
+    setSoilParams,
+    latestRecommendation,
+    setLatestRecommendation,
+    latestHealth,
+    setLatestHealth,
+    latestYield,
+    setLatestYield,
   } = useFarm();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -25,12 +100,12 @@ export default function FarmAnalysisPage({ onNavigate }) {
 
   // Steps configuration
   const steps = [
-    { num: 1, title: 'Farm Profile', icon: Compass },
-    { num: 2, title: 'Soil Data', icon: Layers },
-    { num: 3, title: 'Crop Rec', icon: Sprout },
-    { num: 4, title: 'Leaf Health', icon: Activity },
-    { num: 5, title: 'Yield & Production', icon: BarChart3 },
-    { num: 6, title: 'Unified Report', icon: ShieldCheck },
+    { num: 1, title: 'Farm profile' },
+    { num: 2, title: 'Soil data' },
+    { num: 3, title: 'Crop rec' },
+    { num: 4, title: 'Leaf health' },
+    { num: 5, title: 'Yield' },
+    { num: 6, title: 'Report' },
   ];
 
   // Execution triggers
@@ -48,7 +123,7 @@ export default function FarmAnalysisPage({ onNavigate }) {
         rainfall: soilParams.rainfall,
         state: farmInfo.state,
         district: farmInfo.district,
-        farm_area: farmInfo.area
+        farm_area: farmInfo.area,
       });
       setLatestRecommendation(data);
       setCurrentStep(4);
@@ -84,7 +159,7 @@ export default function FarmAnalysisPage({ onNavigate }) {
         crop: cropName,
         season: 'Kharif',
         area: farmInfo.area,
-        year: 2024
+        year: 2024,
       });
       setLatestYield(data);
       setCurrentStep(6);
@@ -104,20 +179,20 @@ export default function FarmAnalysisPage({ onNavigate }) {
         crop_recommendation: latestRecommendation || {
           recommended_crop: 'Rice',
           confidence: 94.2,
-          model_insight: 'Optimal soil and atmospheric alignment.'
+          model_insight: 'Optimal soil and atmospheric alignment.',
         },
         health: latestHealth || {
           crop: 'Potato',
           condition: 'Potato Early Blight',
           confidence: 70.6,
           status: 'Potential Disease Detected',
-          pathogen: 'Fungus (Alternaria solani)'
+          pathogen: 'Fungus (Alternaria solani)',
         },
         yield_intelligence: latestYield || {
           estimated_yield_tonnes_per_ha: 4.12,
           estimated_production_tonnes: 14.42,
           historical_average_yield: 3.85,
-          trend: '+7.0% above historical average'
+          trend: '+7.0% above historical average',
         },
         advisory: {
           summary: `High soil suitability confirmed for ${latestRecommendation?.recommended_crop || 'Rice'} in ${farmInfo.district}, ${farmInfo.state}. Routine foliar sanitation and scheduled irrigation recommended.`,
@@ -125,9 +200,9 @@ export default function FarmAnalysisPage({ onNavigate }) {
             `Crop Action: Plant certified high-germination seed suited for ${farmInfo.state} Kharif conditions.`,
             `Health Action: Manage suspected foliar spots with cultural spacing; consult local KVK before chemical spraying.`,
             `Monitoring Action: Check soil moisture levels weekly and scout for early weed emergence.`,
-            `Production Insight: Expected yield of ${(latestYield?.estimated_yield_tonnes_per_ha || 4.12)} t/ha aligns favorably with multi-decade regional records.`
-          ]
-        }
+            `Production Insight: Expected yield of ${latestYield?.estimated_yield_tonnes_per_ha || 4.12} t/ha aligns favorably with multi-decade regional records.`,
+          ],
+        },
       };
 
       await downloadReportPdf(payload);
@@ -141,597 +216,630 @@ export default function FarmAnalysisPage({ onNavigate }) {
   // Calculate overall risk level
   const isDiseasePresent = latestHealth && !latestHealth.is_healthy;
   const isYieldBelowAvg = latestYield && latestYield.difference_from_average_percent < -5;
-  const riskLevel = isDiseasePresent && isYieldBelowAvg ? 'High' : (isDiseasePresent || isYieldBelowAvg ? 'Moderate' : 'Low');
+  const riskLevel =
+    isDiseasePresent && isYieldBelowAvg
+      ? 'High'
+      : isDiseasePresent || isYieldBelowAvg
+        ? 'Moderate'
+        : 'Low';
+  const riskTone =
+    riskLevel === 'Low'
+      ? 'var(--determ)'
+      : riskLevel === 'Moderate'
+        ? 'var(--specimen)'
+        : 'var(--stamp)';
+
+  const leafSamples = [
+    { id: 'potato_early_blight', name: 'Potato · Early Blight' },
+    { id: 'potato_healthy', name: 'Potato · Healthy leaf' },
+    { id: 'corn_common_rust', name: 'Corn · Common Rust' },
+    { id: 'apple_scab', name: 'Apple · Apple Scab' },
+  ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      
-      {/* Header */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-xs font-semibold text-emerald-800 dark:text-emerald-300 mb-2">
-            <span>UNIFIED 6-STEP HACKATHON WORKFLOW</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Complete Farm Intelligence
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Connects Soil Data &rarr; Crop AI &rarr; Plant Health AI &rarr; Production Intelligence &rarr; AI Advisory &rarr; Downloadable Farm Report.
-          </p>
-        </div>
+    <div className="relative z-0 w-full">
+      <Bloom sheet="farm-analysis" />
+      <Glassine sheet="farm-analysis" />
+      <SheetHeader
+        accession="Unified 6-step workflow · KX-07"
+        title="Complete farm intelligence"
+        summary="Soil data → crop AI → plant health AI → production intelligence → AI advisory → one signed report you can carry off the platform."
+        stamp={`Folio ${currentStep} / 06`}
+        actions={
+          currentStep === 6 ? (
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={downloadingPdf}
+              className="btn btn-ink btn-sm"
+            >
+              <FileDown width={14} height={14} />
+              {downloadingPdf ? 'Generating PDF…' : 'Generate farm report (PDF)'}
+            </button>
+          ) : null
+        }
+      />
 
-        {currentStep === 6 && (
-          <button
-            onClick={handleDownloadPdf}
-            disabled={downloadingPdf}
-            className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/30 flex items-center gap-2 cursor-pointer disabled:opacity-60"
-          >
-            {downloadingPdf ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Generating PDF...</span>
-              </>
-            ) : (
-              <>
-                <FileDown className="w-4 h-4" />
-                <span>Generate Farm Report (PDF)</span>
-              </>
-            )}
-          </button>
-        )}
-      </div>
-
-      {/* Progress Steps Wizard Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <SheetBody>
+        {/* ══ The workflow's own index ══════════════════════════ */}
+        <nav
+          className="grid grid-cols-3 gap-px sm:grid-cols-6"
+          style={{ background: 'var(--rule)', border: '1px solid var(--rule)' }}
+          aria-label="Workflow folios"
+        >
           {steps.map((s) => {
-            const Icon = s.icon;
             const isCompleted = currentStep > s.num;
             const isCurrent = currentStep === s.num;
             return (
               <button
                 key={s.num}
+                type="button"
                 onClick={() => setCurrentStep(s.num)}
-                className={`p-2.5 rounded-xl text-left flex flex-col justify-between transition-all cursor-pointer ${
-                  isCurrent
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : isCompleted
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-                    : 'bg-slate-50 dark:bg-slate-900/40 text-slate-500 border border-transparent'
-                }`}
+                aria-current={isCurrent ? 'step' : undefined}
+                className="cursor-pointer p-3 text-left transition-colors duration-200"
+                style={{
+                  border: 0,
+                  background: isCurrent ? 'var(--field)' : 'var(--sheet-raised)',
+                }}
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-bold">STEP {s.num}</span>
-                  {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-xs font-semibold truncate">{s.title}</span>
-                </div>
+                <span className="flex items-baseline justify-between gap-2">
+                  <span
+                    className="label-typed-sm"
+                    style={{
+                      color: isCurrent
+                        ? 'var(--specimen-hi)'
+                        : isCompleted
+                          ? 'var(--determ)'
+                          : 'var(--rule-strong)',
+                    }}
+                  >
+                    {String(s.num).padStart(2, '0')}
+                  </span>
+                  {isCompleted && (
+                    <span className="label-typed-sm" style={{ color: 'var(--determ)' }}>
+                      ✓
+                    </span>
+                  )}
+                </span>
+                <span
+                  className="label-typed mt-2.5 block truncate"
+                  style={{
+                    color: isCurrent
+                      ? 'var(--on-ink)'
+                      : isCompleted
+                        ? 'var(--ink)'
+                        : 'var(--ink-faint)',
+                  }}
+                >
+                  {s.title}
+                </span>
               </button>
             );
           })}
-        </div>
-      </div>
+        </nav>
 
-      {/* Step Contents */}
-      <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700/80 p-6 sm:p-10 shadow-sm min-h-[420px] flex flex-col justify-between">
-        
-        {/* STEP 1: Farm Information */}
-        {currentStep === 1 && (
-          <div className="space-y-6 max-w-2xl animate-in fade-in">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase text-emerald-600">Step 1 of 6</span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                Farm Information &amp; Geographic Scale
-              </h2>
-              <p className="text-xs text-slate-500">
-                Identify your agricultural location to calibrate climatic averages and historical records.
-              </p>
-            </div>
+        {error && (
+          <div
+            className="mt-6 flex items-start gap-2.5 border-l-2 py-2 pl-4"
+            style={{ borderColor: 'var(--stamp)' }}
+            role="alert"
+          >
+            <span className="label-typed-sm shrink-0 pt-0.5" style={{ color: 'var(--stamp)' }}>
+              Error
+            </span>
+            <span className="text-[0.8125rem] leading-[1.55]" style={{ color: 'var(--stamp)' }}>
+              {error}
+            </span>
+          </div>
+        )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  State
-                </label>
-                <input
+        {/* ══ The folio in hand ═════════════════════════════════ */}
+        <section className="mount mt-8 min-h-[26rem] p-6 sm:p-10">
+          {/* ── 01 · Accession ─────────────────────────────── */}
+          {currentStep === 1 && (
+            <div className="max-w-2xl">
+              <Folio
+                no="01"
+                title="Farm information & geographic scale"
+                summary="Identify the parcel so climatic averages and historical survey records can be calibrated to it."
+              />
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Measure
+                  label="State"
                   type="text"
                   value={farmInfo.state}
-                  onChange={(e) => setFarmInfo(p => ({ ...p, state: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => setFarmInfo((p) => ({ ...p, state: e.target.value }))}
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  District
-                </label>
-                <input
+                <Measure
+                  label="District"
                   type="text"
                   value={farmInfo.district}
-                  onChange={(e) => setFarmInfo(p => ({ ...p, district: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => setFarmInfo((p) => ({ ...p, district: e.target.value }))}
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Total Farm Cultivated Area (Hectares)
-                </label>
-                <input
+                <Measure
+                  label="Cultivated area"
+                  range="Hectares"
                   type="number"
                   step="0.1"
                   value={farmInfo.area}
-                  onChange={(e) => setFarmInfo(p => ({ ...p, area: parseFloat(e.target.value) || 1 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    setFarmInfo((p) => ({ ...p, area: parseFloat(e.target.value) || 1 }))
+                  }
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Current Cultivated Crop (Optional)
-                </label>
-                <input
+                <Measure
+                  label="Standing crop"
+                  range="Optional"
                   type="text"
                   value={farmInfo.currentCrop}
-                  onChange={(e) => setFarmInfo(p => ({ ...p, currentCrop: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => setFarmInfo((p) => ({ ...p, currentCrop: e.target.value }))}
                 />
               </div>
-            </div>
 
-            <div className="pt-4 flex justify-end">
-              <button
-                onClick={() => setCurrentStep(2)}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
-              >
-                <span>Continue to Soil Intelligence</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <FolioFoot>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(2)}
+                  className="btn btn-ink btn-sm"
+                >
+                  Continue to soil intelligence
+                  <ArrowRight width={14} height={14} />
+                </button>
+              </FolioFoot>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* STEP 2: Soil Intelligence */}
-        {currentStep === 2 && (
-          <div className="space-y-6 max-w-3xl animate-in fade-in">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase text-emerald-600">Step 2 of 6</span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                Soil Chemistry &amp; Climate Parameters
-              </h2>
-              <p className="text-xs text-slate-500">
-                Supply macronutrient and environmental conditions to feed the Random Forest recommendation model.
-              </p>
-            </div>
+          {/* ── 02 · Soil chemistry ────────────────────────── */}
+          {currentStep === 2 && (
+            <div className="max-w-3xl">
+              <Folio
+                no="02"
+                title="Soil chemistry & climate parameters"
+                summary="Supply the macronutrient and environmental readings the Random Forest recommendation model is fitted on."
+              />
 
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nitrogen (N)</label>
-                <input
+              <SectionRule title="Macronutrients" note="NPK · kg/ha" />
+              <div className="mt-4 grid grid-cols-3 gap-4">
+                <Measure
+                  label="Nitrogen"
+                  range="kg/ha"
                   type="number"
                   value={soilParams.n}
-                  onChange={(e) => setSoilParams(p => ({ ...p, n: parseFloat(e.target.value) || 0 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    setSoilParams((p) => ({ ...p, n: parseFloat(e.target.value) || 0 }))
+                  }
                 />
-                <span className="text-[10px] text-slate-400">kg/ha</span>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Phosphorus (P)</label>
-                <input
+                <Measure
+                  label="Phosphorus"
+                  range="kg/ha"
                   type="number"
                   value={soilParams.p}
-                  onChange={(e) => setSoilParams(p => ({ ...p, p: parseFloat(e.target.value) || 0 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    setSoilParams((p) => ({ ...p, p: parseFloat(e.target.value) || 0 }))
+                  }
                 />
-                <span className="text-[10px] text-slate-400">kg/ha</span>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Potassium (K)</label>
-                <input
+                <Measure
+                  label="Potassium"
+                  range="kg/ha"
                   type="number"
                   value={soilParams.k}
-                  onChange={(e) => setSoilParams(p => ({ ...p, k: parseFloat(e.target.value) || 0 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) =>
+                    setSoilParams((p) => ({ ...p, k: parseFloat(e.target.value) || 0 }))
+                  }
                 />
-                <span className="text-[10px] text-slate-400">kg/ha</span>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Soil pH</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={soilParams.ph}
-                  onChange={(e) => setSoilParams(p => ({ ...p, ph: parseFloat(e.target.value) || 7 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Rainfall (mm)</label>
-                <input
-                  type="number"
-                  value={soilParams.rainfall}
-                  onChange={(e) => setSoilParams(p => ({ ...p, rainfall: parseFloat(e.target.value) || 100 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Temp (°C)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={soilParams.temperature}
-                  onChange={(e) => setSoilParams(p => ({ ...p, temperature: parseFloat(e.target.value) || 25 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Humidity (%)</label>
-                <input
-                  type="number"
-                  value={soilParams.humidity}
-                  onChange={(e) => setSoilParams(p => ({ ...p, humidity: parseFloat(e.target.value) || 70 }))}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-            </div>
-
-            <div className="pt-4 flex items-center justify-between">
-              <button
-                onClick={() => setCurrentStep(1)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                &larr; Back
-              </button>
-              <button
-                onClick={executeStep3CropRec}
-                disabled={loading}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {loading ? 'Computing...' : 'Run Crop Recommendation Model &rarr;'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* STEP 3: Crop Recommendation Preview */}
-        {currentStep === 3 && (
-          <div className="space-y-6 max-w-2xl animate-in fade-in">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase text-emerald-600">Step 3 of 6</span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                Crop Recommendation Generated
-              </h2>
-            </div>
-
-            {latestRecommendation && (
-              <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-700 text-white space-y-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-100">
-                  Recommended Crop
-                </span>
-                <div className="text-4xl font-black">
-                  {latestRecommendation.recommended_crop} ({latestRecommendation.confidence}%)
+              <div className="mt-8">
+                <SectionRule title="Climate & soil properties" note="4 readings" />
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <Measure
+                    label="Soil pH"
+                    range="3.5 – 9.5"
+                    type="number"
+                    step="0.1"
+                    value={soilParams.ph}
+                    onChange={(e) =>
+                      setSoilParams((p) => ({ ...p, ph: parseFloat(e.target.value) || 7 }))
+                    }
+                  />
+                  <Measure
+                    label="Rainfall"
+                    range="mm"
+                    type="number"
+                    value={soilParams.rainfall}
+                    onChange={(e) =>
+                      setSoilParams((p) => ({
+                        ...p,
+                        rainfall: parseFloat(e.target.value) || 100,
+                      }))
+                    }
+                  />
+                  <Measure
+                    label="Temperature"
+                    range="°C"
+                    type="number"
+                    step="0.5"
+                    value={soilParams.temperature}
+                    onChange={(e) =>
+                      setSoilParams((p) => ({
+                        ...p,
+                        temperature: parseFloat(e.target.value) || 25,
+                      }))
+                    }
+                  />
+                  <Measure
+                    label="Humidity"
+                    range="% relative"
+                    type="number"
+                    value={soilParams.humidity}
+                    onChange={(e) =>
+                      setSoilParams((p) => ({
+                        ...p,
+                        humidity: parseFloat(e.target.value) || 70,
+                      }))
+                    }
+                  />
                 </div>
-                <p className="text-xs text-emerald-100">
-                  {latestRecommendation.model_insight}
-                </p>
               </div>
-            )}
 
-            <div className="pt-4 flex items-center justify-between">
-              <button
-                onClick={() => setCurrentStep(2)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                &larr; Back
-              </button>
-              <button
-                onClick={() => setCurrentStep(4)}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer"
-              >
-                <span>Proceed to Crop Health Scan &rarr;</span>
-              </button>
+              <FolioFoot onBack={() => setCurrentStep(1)}>
+                <button
+                  type="button"
+                  onClick={executeStep3CropRec}
+                  disabled={loading}
+                  className="btn btn-ink btn-sm"
+                >
+                  {loading ? 'Computing…' : 'Run crop recommendation model'}
+                  {!loading && <ArrowRight width={14} height={14} />}
+                </button>
+              </FolioFoot>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* STEP 4: Crop Health Diagnosis */}
-        {currentStep === 4 && (
-          <div className="space-y-6 max-w-3xl animate-in fade-in">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase text-emerald-600">Step 4 of 6</span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                Crop Health &amp; Foliar Leaf Diagnostic
-              </h2>
-              <p className="text-xs text-slate-500">
-                Select a sample leaf or upload a photo to evaluate plant pathology.
-              </p>
+          {/* ── 03 · The crop determination ────────────────── */}
+          {currentStep === 3 && (
+            <div className="max-w-2xl">
+              <Folio no="03" title="Crop recommendation generated" />
+
+              {latestRecommendation && (
+                <section className="field-ink p-6 sm:p-8">
+                  <p
+                    className="label-typed-sm m-0 mb-3"
+                    style={{ color: 'var(--specimen-hi)' }}
+                  >
+                    Recommended crop
+                  </p>
+                  <h3
+                    className="determination m-0"
+                    style={{ color: 'var(--on-ink)', fontSize: 'clamp(2rem, 4.5vw, 3rem)' }}
+                  >
+                    {latestRecommendation.recommended_crop}
+                  </h3>
+                  <p
+                    className="accession mt-3 mb-0 text-[1.125rem]"
+                    style={{ color: 'var(--specimen-hi)' }}
+                  >
+                    {latestRecommendation.confidence}% confidence
+                  </p>
+                  <p
+                    className="mt-5 mb-0 border-t pt-4 text-[0.875rem] leading-[1.65]"
+                    style={{
+                      color: 'var(--on-ink-soft)',
+                      borderColor: 'var(--on-ink-rule)',
+                      maxWidth: '56ch',
+                    }}
+                  >
+                    {latestRecommendation.model_insight}
+                  </p>
+                </section>
+              )}
+
+              <FolioFoot onBack={() => setCurrentStep(2)}>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(4)}
+                  className="btn btn-ink btn-sm"
+                >
+                  Proceed to crop health scan
+                  <ArrowRight width={14} height={14} />
+                </button>
+              </FolioFoot>
             </div>
+          )}
 
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Select Leaf Scan Sample to Run:
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { id: 'potato_early_blight', name: 'Potato (Early Blight)' },
-                  { id: 'potato_healthy', name: 'Potato (Healthy Leaf)' },
-                  { id: 'corn_common_rust', name: 'Corn (Common Rust)' },
-                  { id: 'apple_scab', name: 'Apple (Apple Scab)' },
-                ].map((s) => (
+          {/* ── 04 · The foliar determination ──────────────── */}
+          {currentStep === 4 && (
+            <div className="max-w-3xl">
+              <Folio
+                no="04"
+                title="Crop health & foliar leaf diagnostic"
+                summary="Select a reference specimen from the PlantVillage register to run the vision engine against."
+              />
+
+              <SectionRule title="Reference specimens" note="Four prepared" />
+              <div
+                className="mt-4 grid grid-cols-2 gap-px sm:grid-cols-4"
+                style={{ background: 'var(--rule)' }}
+              >
+                {leafSamples.map((s) => (
                   <button
                     key={s.id}
+                    type="button"
                     onClick={() => executeStep4LeafHealth(s.id)}
                     disabled={loading}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 hover:border-emerald-500 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-all text-left cursor-pointer"
+                    className="group cursor-pointer p-4 text-left transition-colors duration-200"
+                    style={{ border: 0, background: 'var(--sheet-sunk)' }}
                   >
-                    <span>{s.name}</span>
-                    <span className="block text-[10px] text-emerald-600 mt-1">Click to analyze &rarr;</span>
+                    <span className="label-typed block" style={{ color: 'var(--ink)' }}>
+                      {s.name}
+                    </span>
+                    <span
+                      className="label-typed-sm mt-2.5 block transition-transform duration-300 group-hover:translate-x-0.5"
+                      style={{ color: 'var(--determ)' }}
+                    >
+                      Determine →
+                    </span>
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="pt-4 flex items-center justify-between">
-              <button
-                onClick={() => setCurrentStep(3)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              <FolioFoot onBack={() => setCurrentStep(3)}>
+                <button
+                  type="button"
+                  onClick={() => executeStep4LeafHealth('potato_early_blight')}
+                  disabled={loading}
+                  className="btn btn-ink btn-sm"
+                >
+                  {loading ? 'Analysing with MobileNetV2…' : 'Use default specimen & proceed'}
+                  {!loading && <ArrowRight width={14} height={14} />}
+                </button>
+              </FolioFoot>
+            </div>
+          )}
+
+          {/* ── 05 · The regional benchmark ────────────────── */}
+          {currentStep === 5 && (
+            <div className="max-w-2xl">
+              <Folio
+                no="05"
+                title="Regional production & yield intelligence"
+                summary={`Benchmark the parcel against the historical harvest record for ${farmInfo.district}, ${farmInfo.state}.`}
+              />
+
+              <div
+                className="grain-sunk border p-5"
+                style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
               >
-                &larr; Back
-              </button>
-              <button
-                onClick={() => executeStep4LeafHealth('potato_early_blight')}
-                disabled={loading}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                <dl className="m-0">
+                  <Row label="State" value={farmInfo.state} />
+                  <Row label="District" value={farmInfo.district} />
+                  <Row
+                    label="Target crop"
+                    value={
+                      <span style={{ color: 'var(--determ)' }}>
+                        {latestRecommendation?.recommended_crop || farmInfo.currentCrop}
+                      </span>
+                    }
+                  />
+                  <Row label="Extent" value={`${farmInfo.area} ha`} mono />
+                </dl>
+              </div>
+
+              <FolioFoot onBack={() => setCurrentStep(4)}>
+                <button
+                  type="button"
+                  onClick={executeStep5Yield}
+                  disabled={loading}
+                  className="btn btn-ink btn-sm"
+                >
+                  {loading
+                    ? 'Evaluating production records…'
+                    : 'Generate combined farm advisory'}
+                  {!loading && <ArrowRight width={14} height={14} />}
+                </button>
+              </FolioFoot>
+            </div>
+          )}
+
+          {/* ── 06 · The signed advisory ───────────────────── */}
+          {currentStep === 6 && (
+            <div>
+              <div
+                className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-b pb-6"
+                style={{ borderColor: 'var(--rule-strong)' }}
               >
-                {loading ? 'Analyzing with MobileNetV2...' : 'Use Default Sample & Proceed'}
-              </button>
-            </div>
-          </div>
-        )}
+                <div className="min-w-0">
+                  <p className="label-typed-sm m-0 mb-3" style={{ color: 'var(--stamp)' }}>
+                    Folio 06 of 06 · complete determination
+                  </p>
+                  <h2 className="determination-sm m-0" style={{ color: 'var(--ink)' }}>
+                    Your farm intelligence summary
+                  </h2>
+                  <p className="label-typed mt-3.5 mb-0" style={{ color: 'var(--ink-faint)' }}>
+                    {farmInfo.district}, {farmInfo.state} · {farmInfo.area} ha
+                  </p>
+                </div>
+                <Chip tone={riskTone} className="shrink-0">
+                  Risk level · {riskLevel}
+                </Chip>
+              </div>
 
-        {/* STEP 5: Production Intelligence */}
-        {currentStep === 5 && (
-          <div className="space-y-6 max-w-2xl animate-in fade-in">
-            <div className="space-y-1">
-              <span className="text-xs font-bold uppercase text-emerald-600">Step 5 of 6</span>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                Regional Production &amp; Yield Intelligence
-              </h2>
-              <p className="text-xs text-slate-500">
-                Benchmark against historical harvest yields in {farmInfo.district}, {farmInfo.state}.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500">State:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{farmInfo.state}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">District:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{farmInfo.district}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Target Crop:</span>
-                <span className="font-bold text-emerald-600">{latestRecommendation?.recommended_crop || farmInfo.currentCrop}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Farm Area:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{farmInfo.area} Hectares</span>
-              </div>
-            </div>
-
-            <div className="pt-4 flex items-center justify-between">
-              <button
-                onClick={() => setCurrentStep(4)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              {/* ── The four readings ────────────────────── */}
+              <dl
+                className="mt-8 grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4"
+                style={{ background: 'var(--rule)', border: '1px solid var(--rule)' }}
               >
-                &larr; Back
-              </button>
-              <button
-                onClick={executeStep5Yield}
-                disabled={loading}
-                className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {loading ? 'Evaluating Production Records...' : 'Generate Combined Farm Advisory &rarr;'}
-              </button>
-            </div>
-          </div>
-        )}
+                {[
+                  {
+                    icon: Sprout,
+                    label: 'Recommended crop',
+                    value: latestRecommendation?.recommended_crop || 'Rice',
+                    note: `Suitability ${latestRecommendation?.confidence || 94.2}%`,
+                    tone: 'var(--determ)',
+                  },
+                  {
+                    icon: Activity,
+                    label: 'Crop health',
+                    value: latestHealth?.condition || 'Early Blight',
+                    note: latestHealth?.status || 'Detected',
+                    tone: latestHealth?.is_healthy ? 'var(--determ)' : 'var(--stamp)',
+                  },
+                  {
+                    icon: BarChart3,
+                    label: 'Estimated yield',
+                    value: `${latestYield?.estimated_yield_tonnes_per_ha || 4.12} t/ha`,
+                    note: `Harvest ${latestYield?.estimated_production_tonnes || 14.42} t`,
+                    tone: 'var(--ink)',
+                  },
+                  {
+                    icon: TrendingUp,
+                    label: 'Regional benchmark',
+                    value: latestYield?.trend || '+7.0% above avg',
+                    note: `District average ${latestYield?.historical_average_yield || 3.85} t/ha`,
+                    tone: 'var(--ink)',
+                  },
+                ].map((c) => {
+                  const Icon = c.icon;
+                  return (
+                    <div
+                      key={c.label}
+                      className="p-5"
+                      style={{ background: 'var(--sheet-sunk)' }}
+                    >
+                      <Icon width={18} height={18} style={{ color: 'var(--specimen)' }} />
+                      <dt className="label-typed-sm mt-4" style={{ color: 'var(--ink-faint)' }}>
+                        {c.label}
+                      </dt>
+                      <dd
+                        className="accession m-0 mt-2 text-[1.25rem] leading-tight"
+                        style={{ color: c.tone }}
+                      >
+                        {c.value}
+                      </dd>
+                      <dd
+                        className="label-typed-sm mt-2.5 mb-0"
+                        style={{ color: 'var(--ink-faint)' }}
+                      >
+                        {c.note}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
 
-        {/* STEP 6: Final Unified Farm Intelligence Dashboard */}
-        {currentStep === 6 && (
-          <div className="space-y-8 animate-in fade-in">
-            
-            {/* Title & Risk Badge */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700 pb-4">
-              <div>
-                <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
-                  COMPLETE FARM INTELLIGENCE REPORT
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-                  Your Farm Intelligence Summary
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {farmInfo.district}, {farmInfo.state} • {farmInfo.area} Hectares
+              {/* ── The determiner's summary ─────────────── */}
+              <section className="field-ink mt-8 p-6 sm:p-8">
+                <p className="label-typed-sm m-0 mb-4" style={{ color: 'var(--specimen-hi)' }}>
+                  Multi-engine summary
                 </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-                  riskLevel === 'Low'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : riskLevel === 'Moderate'
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                    : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'
-                }`}>
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>Risk Level: {riskLevel}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 4 Cards (Prompt #19) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              
-              {/* Card 1: Recommended Crop */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
-                <span className="text-xs font-bold uppercase text-emerald-600 flex items-center gap-1.5">
-                  <Sprout className="w-4 h-4" />
-                  <span>Recommended Crop</span>
-                </span>
-                <div className="text-2xl font-black text-slate-900 dark:text-white">
-                  {latestRecommendation?.recommended_crop || 'Rice'}
-                </div>
-                <div className="text-xs text-slate-500">
-                  Suitability: <strong>{latestRecommendation?.confidence || 94.2}%</strong>
-                </div>
-              </div>
-
-              {/* Card 2: Crop Health */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
-                <span className="text-xs font-bold uppercase text-red-600 flex items-center gap-1.5">
-                  <Activity className="w-4 h-4" />
-                  <span>Crop Health</span>
-                </span>
-                <div className="text-xl font-bold text-slate-900 dark:text-white truncate">
-                  {latestHealth?.condition || 'Early Blight'}
-                </div>
-                <div className="text-xs text-slate-500">
-                  Status: <strong>{latestHealth?.status || 'Detected'}</strong>
-                </div>
-              </div>
-
-              {/* Card 3: Historical Yield */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
-                <span className="text-xs font-bold uppercase text-blue-600 flex items-center gap-1.5">
-                  <BarChart3 className="w-4 h-4" />
-                  <span>Historical Yield</span>
-                </span>
-                <div className="text-2xl font-black text-slate-900 dark:text-white">
-                  {latestYield?.estimated_yield_tonnes_per_ha || 4.12} <span className="text-xs font-normal">t/ha</span>
-                </div>
-                <div className="text-xs text-slate-500">
-                  Est. Harvest: <strong>{latestYield?.estimated_production_tonnes || 14.42} t</strong>
-                </div>
-              </div>
-
-              {/* Card 4: Regional Trend */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
-                <span className="text-xs font-bold uppercase text-purple-600 flex items-center gap-1.5">
-                  <TrendingUp className="w-4 h-4" />
-                  <span>Regional Benchmark</span>
-                </span>
-                <div className="text-xl font-bold text-slate-900 dark:text-white">
-                  {latestYield?.trend || '+7.0% above avg'}
-                </div>
-                <div className="text-xs text-slate-500">
-                  Avg: <strong>{latestYield?.historical_average_yield || 3.85} t/ha</strong>
-                </div>
-              </div>
-
-            </div>
-
-            {/* AI Summary */}
-            <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2 text-xs text-emerald-950 dark:text-emerald-100">
-              <h3 className="font-bold flex items-center gap-1.5 text-sm text-emerald-900 dark:text-emerald-300">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
-                <span>Krishi360 Multi-Engine AI Summary</span>
-              </h3>
-              <p className="leading-relaxed">
-                The farm profile in {farmInfo.district}, {farmInfo.state} shows optimal agro-climatic alignment for <strong>{latestRecommendation?.recommended_crop || 'Rice'}</strong>. 
-                {latestHealth?.is_healthy ? (
-                  " Foliar leaf diagnostics indicate vigorous and healthy plant tissue."
-                ) : (
-                  ` Attention required: The leaf diagnostic engine identified signs consistent with ${latestHealth?.condition || 'foliar disease'}. Immediate cultural aeration and KVK consultation is advised.`
-                )}
-                {" "}Historical records support an estimated productivity of {latestYield?.estimated_yield_tonnes_per_ha || 4.12} tonnes/ha for the upcoming harvest cycle.
-              </p>
-            </div>
-
-            {/* Recommended Actions (Prompt #19) */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Recommended Actions
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1 text-xs">
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400 block">
-                    🌱 Crop-Related Action
+                <p
+                  className="m-0 text-[0.9375rem] leading-[1.75]"
+                  style={{ color: 'var(--on-ink-soft)', maxWidth: '78ch' }}
+                >
+                  The farm profile in {farmInfo.district}, {farmInfo.state} shows optimal
+                  agro-climatic alignment for{' '}
+                  <span style={{ color: 'var(--on-ink)' }}>
+                    {latestRecommendation?.recommended_crop || 'Rice'}
                   </span>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Procure certified seed variety of {latestRecommendation?.recommended_crop || 'Rice'} adapted to {farmInfo.state} agro-climatic zones.
-                  </p>
-                </div>
+                  .
+                  {latestHealth?.is_healthy
+                    ? ' Foliar leaf diagnostics indicate vigorous and healthy plant tissue.'
+                    : ` Attention required: the leaf diagnostic engine identified signs consistent with ${latestHealth?.condition || 'foliar disease'}. Immediate cultural aeration and KVK consultation is advised.`}{' '}
+                  Historical records support an estimated productivity of{' '}
+                  {latestYield?.estimated_yield_tonnes_per_ha || 4.12} tonnes per hectare for
+                  the upcoming harvest cycle.
+                </p>
+              </section>
 
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1 text-xs">
-                  <span className="font-bold text-red-700 dark:text-red-400 block">
-                    🩺 Health-Related Action
-                  </span>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Practice drip irrigation to prevent moisture on foliage. Avoid unsupported pesticide cocktails; verify with local KVK.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1 text-xs">
-                  <span className="font-bold text-blue-700 dark:text-blue-400 block">
-                    💧 Monitoring Action
-                  </span>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Monitor soil pH ({soilParams.ph}) and schedule split nitrogen application at basal and active vegetative stages.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1 text-xs">
-                  <span className="font-bold text-purple-700 dark:text-purple-400 block">
-                    📊 Production-Related Insight
-                  </span>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Historical yields in {farmInfo.district} indicate positive multi-year production stability for this crop selection.
-                  </p>
-                </div>
-
+              {/* ── What to do about it ──────────────────── */}
+              <div className="mt-10">
+                <SectionRule title="Recommended actions" note="Four · in order" />
+                <ol className="m-0 mt-2 list-none p-0">
+                  {[
+                    [
+                      'Crop',
+                      `Procure certified seed of ${latestRecommendation?.recommended_crop || 'Rice'} adapted to ${farmInfo.state} agro-climatic zones.`,
+                    ],
+                    [
+                      'Health',
+                      'Practice drip irrigation to keep moisture off the foliage. Avoid unsupported pesticide cocktails; verify with the local KVK.',
+                    ],
+                    [
+                      'Monitoring',
+                      `Monitor soil pH (${soilParams.ph}) and schedule split nitrogen application at basal and active vegetative stages.`,
+                    ],
+                    [
+                      'Production',
+                      `Historical yields in ${farmInfo.district} indicate positive multi-year production stability for this crop selection.`,
+                    ],
+                  ].map(([kind, body], i) => (
+                    <li
+                      key={kind}
+                      className="grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 border-b py-4 last:border-b-0"
+                      style={{ borderColor: 'var(--rule)' }}
+                    >
+                      <span className="label-typed-sm" style={{ color: 'var(--stamp)' }}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <p className="label-typed m-0" style={{ color: 'var(--ink)' }}>
+                          {kind}
+                        </p>
+                        <p
+                          className="mt-2 mb-0 text-[0.9375rem] leading-[1.6]"
+                          style={{ color: 'var(--ink-soft)', maxWidth: '74ch' }}
+                        >
+                          {body}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </div>
 
-            {/* Bottom Actions */}
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <button
-                onClick={() => setCurrentStep(1)}
-                className="text-xs text-slate-500 hover:text-slate-700 font-medium cursor-pointer"
+              <Marginal className="mt-6">
+                This advisory is assembled from three separate model outputs. Each carries its
+                own caveat on its own sheet — confirm the leaf determination and the soil card
+                before the season is committed.
+              </Marginal>
+
+              {/* ── Sign off ─────────────────────────────── */}
+              <div
+                className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+                style={{ borderColor: 'var(--rule-strong)' }}
               >
-                Restart Farm Workflow
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(1)}
+                  className="label-typed cursor-pointer bg-transparent p-0"
+                  style={{ border: 0, color: 'var(--ink-faint)' }}
+                >
+                  Restart the workflow
+                </button>
 
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => onNavigate('advisor')}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                >
-                  Ask KrishiMitra Questions
-                </button>
-                <button
-                  onClick={handleDownloadPdf}
-                  disabled={downloadingPdf}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  <FileDown className="w-4 h-4" />
-                  <span>Download PDF Farm Report</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('advisor')}
+                    className="btn btn-outline btn-sm"
+                  >
+                    Ask KrishiMitra
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    disabled={downloadingPdf}
+                    className="btn btn-ink btn-sm"
+                  >
+                    <FileDown width={14} height={14} />
+                    {downloadingPdf ? 'Generating…' : 'Download PDF farm report'}
+                  </button>
+                </div>
               </div>
             </div>
-
-          </div>
-        )}
-
-      </div>
-
+          )}
+        </section>
+      </SheetBody>
     </div>
   );
 }

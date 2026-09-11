@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { SheetMark } from './Sheet';
 
 /* The register index. Every sheet in the cabinet carries an accession
-   number, and the one you are reading is the one that is stamped. */
+ number, and the one you are reading is the one that is stamped. */
 
 export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
   const { toggleTheme, isDark } = useTheme();
@@ -83,38 +83,6 @@ export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
           </span>
         </button>
 
-        {/* ── The index, typed ──────────────────────────────────── */}
-        <nav
-          className="no-scrollbar hidden items-center gap-5 overflow-x-auto xl:flex"
-          aria-label="Register index"
-        >
-          {navItems.map((item) => {
-            const isActive = activeRoute === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className="label-typed relative shrink-0 cursor-pointer whitespace-nowrap bg-transparent py-1.5 transition-colors duration-200"
-                style={{
-                  border: 0,
-                  color: isActive ? 'var(--ink)' : 'var(--ink-faint)',
-                  fontWeight: isActive ? 700 : 500,
-                }}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    className="absolute inset-x-0 -bottom-[3px] h-[2px]"
-                    style={{ background: 'var(--stamp)' }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
         {/* ── The reading-room controls ─────────────────────────── */}
         <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
           <div
@@ -169,7 +137,7 @@ export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
         </div>
 
         {/* ── Narrow sheet ──────────────────────────────────────── */}
-        <div className="flex items-center gap-2 xl:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={toggleTheme}
@@ -192,10 +160,55 @@ export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
         </div>
       </div>
 
+      {/* ── The index, on its own ruled strip ───────────────────── */}
+      <nav
+        className="hidden border-t lg:block"
+        style={{ borderColor: 'var(--rule)' }}
+        aria-label="Register index"
+      >
+        <div className="shell no-scrollbar flex items-stretch gap-6 overflow-x-auto">
+          {navItems.map((item) => {
+            const isActive = activeRoute === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className="group relative flex shrink-0 cursor-pointer items-center gap-2 bg-transparent py-2.5 whitespace-nowrap transition-colors duration-200"
+                style={{ border: 0 }}
+              >
+                <span
+                  className="accession text-[0.625rem]"
+                  style={{ color: isActive ? 'var(--stamp)' : 'var(--rule-strong)' }}
+                >
+                  {item.no}
+                </span>
+                <span
+                  className="label-typed"
+                  style={{
+                    color: isActive ? 'var(--ink)' : 'var(--ink-faint)',
+                    fontWeight: isActive ? 700 : 500,
+                  }}
+                >
+                  {item.label}
+                </span>
+                {isActive && (
+                  <span
+                    className="absolute inset-x-0 -bottom-px h-[2px]"
+                    style={{ background: 'var(--stamp)' }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* ── The index, pulled out of the cabinet ────────────────── */}
       {mobileMenuOpen && (
         <div
-          className="border-t xl:hidden"
+          className="border-t lg:hidden"
           style={{ borderColor: 'var(--rule)', background: 'var(--sheet-raised)' }}
         >
           <nav className="shell flex flex-col py-1" aria-label="Register index">

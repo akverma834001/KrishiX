@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { SheetMark } from './Sheet';
 
 /* The colophon: who determined this sheet, from what, and with what
-   caveat. It sits on the ink field — the cabinet the sheets live in. */
+ caveat. It sits on the ink field — the cabinet the sheets live in. */
 
 const ENGINES = [
   { route: 'crop-recommendation', label: 'Crop Recommendation', note: '22 classes' },
@@ -91,8 +91,8 @@ export default function Footer({ onNavigate }) {
               className="mt-4 mb-0 text-[0.875rem] leading-[1.65]"
               style={{ color: 'var(--on-ink-soft)', maxWidth: '30ch' }}
             >
-              Smarter farming, better decisions, sustainable growth. Every reading on
-              this sheet is traced back to a named public dataset.
+              Smarter farming, better decisions, sustainable growth. Every reading on this sheet
+              is traced back to a named public dataset.
             </p>
             <button
               type="button"
@@ -135,9 +135,9 @@ export default function Footer({ onNavigate }) {
               className="mt-3 mb-0 text-[0.8125rem] leading-[1.65]"
               style={{ color: 'var(--on-ink-soft)' }}
             >
-              Built for Indian farmers, agronomists and evaluators. This sheet never
-              claims perfect disease accuracy or guaranteed crop profit — a
-              determination is a reading, not a verdict.
+              Built for Indian farmers, agronomists and evaluators. This sheet never claims
+              perfect disease accuracy or guaranteed crop profit — a determination is a reading,
+              not a verdict.
             </p>
           </div>
         </div>
@@ -156,8 +156,7 @@ export default function Footer({ onNavigate }) {
             style={{ color: 'var(--on-ink-soft)', maxWidth: '92ch' }}
           >
             {t('disclaimer_text')} Predictions are data-assisted estimates and should be
-            corroborated with soil test laboratories and regional Krishi Vigyan Kendras
-            (KVK).
+            corroborated with soil test laboratories and regional Krishi Vigyan Kendras (KVK).
           </p>
         </div>
 
@@ -167,8 +166,8 @@ export default function Footer({ onNavigate }) {
           style={{ borderColor: 'var(--on-ink-rule)' }}
         >
           <p className="label-typed-sm m-0" style={{ color: 'var(--on-ink-rule)' }}>
-            &copy; {new Date().getFullYear()} Krishi360 · Machine learning on open
-            agricultural datasets
+            &copy; {new Date().getFullYear()} Krishi360 · Machine learning on open agricultural
+            datasets
           </p>
           <div className="flex items-center gap-6">
             {[

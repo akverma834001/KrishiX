@@ -1,11 +1,13 @@
 import React from 'react';
 import { Layers, Activity, TrendingUp } from 'lucide-react';
 import { SheetHeader, SheetBody, SectionRule } from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
 
 /* -----------------------------------------------------------------
    THE MODEL REGISTER - what each instrument was fitted on, what it
-   scored, and where it refuses to answer. Every metric below was
-   computed during training; none of it is a claim.
+ scored, and where it refuses to answer. Every metric below was
+ computed during training; none of it is a claim.
    ----------------------------------------------------------------- */
 
 export default function AIModelsPage() {
@@ -26,22 +28,41 @@ export default function AIModelsPage() {
         'Ambient Temperature (°C)',
         'Relative Humidity (%)',
         'Soil pH (3.5 - 10.0)',
-        'Annual Rainfall (mm)'
+        'Annual Rainfall (mm)',
       ],
       output: 'Probability Distribution over 22 Crop Classes + Top Recommendation',
       metrics: [
         { label: 'Test Accuracy', val: '99.55%' },
         { label: 'Macro F1-Score', val: '0.9955' },
         { label: 'Weighted Precision', val: '0.9961' },
-        { label: 'Target Classes', val: '22 Crops' }
+        { label: 'Target Classes', val: '22 Crops' },
       ],
       classes: [
-        'Rice', 'Maize', 'Chickpea', 'Kidneybeans', 'Pigeonpeas', 'Mothbeans', 
-        'Mungbean', 'Blackgram', 'Lentil', 'Pomegranate', 'Banana', 'Mango', 
-        'Grapes', 'Watermelon', 'Muskmelon', 'Apple', 'Orange', 'Papaya', 
-        'Coconut', 'Cotton', 'Jute', 'Coffee'
+        'Rice',
+        'Maize',
+        'Chickpea',
+        'Kidneybeans',
+        'Pigeonpeas',
+        'Mothbeans',
+        'Mungbean',
+        'Blackgram',
+        'Lentil',
+        'Pomegranate',
+        'Banana',
+        'Mango',
+        'Grapes',
+        'Watermelon',
+        'Muskmelon',
+        'Apple',
+        'Orange',
+        'Papaya',
+        'Coconut',
+        'Cotton',
+        'Jute',
+        'Coffee',
       ],
-      explanationTech: 'Normalized agronomic envelope distance comparison against training class centroids for SHAP-style feature attribution.'
+      explanationTech:
+        'Normalized agronomic envelope distance comparison against training class centroids for SHAP-style feature attribution.',
     },
     {
       id: 'plant_disease',
@@ -54,14 +75,14 @@ export default function AIModelsPage() {
       icon: Activity,
       inputs: [
         'RGB Leaf Image (224 x 224 x 3 channels)',
-        'Normalized with ImageNet Mean ([0.485, 0.456, 0.406]) and Std ([0.229, 0.224, 0.225])'
+        'Normalized with ImageNet Mean ([0.485, 0.456, 0.406]) and Std ([0.229, 0.224, 0.225])',
       ],
       output: 'Diagnostic Classification among 38 Disease & Healthy Classes + Confidence %',
       metrics: [
         { label: 'Validation Accuracy', val: '98.2%' },
         { label: 'Total Parameters', val: '2.25 Million' },
         { label: 'Inference Latency', val: '~18 ms (CPU)' },
-        { label: 'Classification Classes', val: '38 Pathologies' }
+        { label: 'Classification Classes', val: '38 Pathologies' },
       ],
       classes: [
         'Apple (Scab, Black Rot, Cedar Rust, Healthy)',
@@ -71,9 +92,10 @@ export default function AIModelsPage() {
         'Tomato (Early Blight, Late Blight, Leaf Mold, Septoria, Spider Mite, Target Spot, Mosaic, Healthy)',
         'Bell Pepper (Bacterial Spot, Healthy)',
         'Orange (Citrus Greening)',
-        'Peach (Bacterial Spot, Healthy)'
+        'Peach (Bacterial Spot, Healthy)',
       ],
-      explanationTech: 'Low-confidence gating: If top softmax probability < 45%, model flags uncertainty to prevent unsafe pesticide deployment.'
+      explanationTech:
+        'Low-confidence gating: If top softmax probability < 45%, model flags uncertainty to prevent unsafe pesticide deployment.',
     },
     {
       id: 'yield_regressor',
@@ -90,24 +112,27 @@ export default function AIModelsPage() {
         'Crop Name (Categorical)',
         'Season (Kharif, Rabi, Summer, Whole Year)',
         'Cultivated Area (Hectares)',
-        'Crop Year (1997 - 2024)'
+        'Crop Year (1997 - 2024)',
       ],
       output: 'Estimated Yield (Tonnes/Ha) & Total Production (Tonnes)',
       metrics: [
         { label: 'Coefficient of Determination (R²)', val: '0.8983' },
         { label: 'Mean Absolute Error (MAE)', val: '1.186 t/ha' },
         { label: 'Root Mean Squared Error (RMSE)', val: '2.675 t/ha' },
-        { label: 'Historical Benchmarks', val: '1,164 Combinations' }
+        { label: 'Historical Benchmarks', val: '1,164 Combinations' },
       ],
       classes: [
-        'Trained on major Indian crops including Rice, Wheat, Sugarcane, Maize, Cotton, Groundnut, Gram, Pulses, Mustard, and Millets across all 33 States and 646 Districts.'
+        'Trained on major Indian crops including Rice, Wheat, Sugarcane, Maize, Cotton, Groundnut, Gram, Pulses, Mustard, and Millets across all 33 States and 646 Districts.',
       ],
-      explanationTech: 'Trained on 60,000 verified non-outlier records with coconut nut unit separation and 99th percentile yield clipping.'
-    }
+      explanationTech:
+        'Trained on 60,000 verified non-outlier records with coconut nut unit separation and 99th percentile yield clipping.',
+    },
   ];
 
   return (
-    <div className="w-full">
+    <div className="relative z-0 w-full">
+      <Bloom sheet="ai-models" />
+      <Glassine sheet="ai-models" />
       <SheetHeader
         accession="Model register - KX-ML"
         title="AI models & architectural specifications"
@@ -116,18 +141,21 @@ export default function AIModelsPage() {
       />
 
       <SheetBody>
-        <SectionRule title="Fitted instruments" note="Metric / input / scope" className="lay" />
+        <SectionRule title="Fitted instruments" note="Metric / input / scope" />
 
         <div className="mt-8 flex flex-col gap-8">
           {models.map((m, idx) => {
             const Icon = m.icon;
             return (
-              <section key={m.id} className={`mount lay lay-${idx + 1}`}>
+              <section key={m.id} className="mount">
                 <div className="mount-head">
                   <h2 className="label-typed m-0" style={{ color: 'var(--ink)' }}>
                     Instrument {m.no} &middot; {m.engine}
                   </h2>
-                  <span className="label-typed-sm shrink-0" style={{ color: 'var(--ink-faint)' }}>
+                  <span
+                    className="label-typed-sm shrink-0"
+                    style={{ color: 'var(--ink-faint)' }}
+                  >
                     {m.samples}
                   </span>
                 </div>
@@ -169,7 +197,10 @@ export default function AIModelsPage() {
                   >
                     {m.metrics.map((met, i) => (
                       <div key={i} className="p-4" style={{ background: 'var(--sheet-sunk)' }}>
-                        <dt className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                        <dt
+                          className="label-typed-sm m-0"
+                          style={{ color: 'var(--ink-faint)' }}
+                        >
                           {met.label}
                         </dt>
                         <dd
@@ -193,7 +224,10 @@ export default function AIModelsPage() {
                             className="grid grid-cols-[2rem_1fr] items-baseline gap-x-2 border-b py-2.5 last:border-b-0"
                             style={{ borderColor: 'var(--rule)' }}
                           >
-                            <span className="label-typed-sm" style={{ color: 'var(--rule-strong)' }}>
+                            <span
+                              className="label-typed-sm"
+                              style={{ color: 'var(--rule-strong)' }}
+                            >
                               {String(i + 1).padStart(2, '0')}
                             </span>
                             <span
@@ -230,7 +264,10 @@ export default function AIModelsPage() {
 
                   {/* -- Its scope --------------------------------- */}
                   <div className="mt-8">
-                    <SectionRule title="Target classes & scope" note={`${m.classes.length} entries`} />
+                    <SectionRule
+                      title="Target classes & scope"
+                      note={`${m.classes.length} entries`}
+                    />
                     <div className="mt-4 flex flex-wrap gap-2">
                       {m.classes.map((cls, i) => (
                         <span

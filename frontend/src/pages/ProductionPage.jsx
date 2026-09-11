@@ -1,18 +1,67 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  BarChart3, TrendingUp, MapPin, Filter, Layers, 
-  ArrowRight, Download, RefreshCw, AlertCircle 
-} from 'lucide-react';
-import { 
-  LineChart, Line, BarChart, Bar, ScatterChart, Scatter, 
-  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, 
-  Tooltip, Legend, ResponsiveContainer 
+import { TrendingUp, RefreshCw, AlertCircle } from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  ScatterChart,
+  Scatter,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts';
-import { 
-  getProductionStates, getProductionDistricts, getProductionCrops, 
-  getProductionSeasons, getProductionAnalytics 
+import {
+  getProductionStates,
+  getProductionDistricts,
+  getProductionCrops,
+  getProductionSeasons,
+  getProductionAnalytics,
 } from '../services/api';
 import { useFarm } from '../context/FarmContext';
+import { SheetHeader, SheetBody, Panel, SheetTooltip, CHART_INKS } from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
+
+/* ─────────────────────────────────────────────────────────────────
+   SHEET 04 · THE DISTRICT'S OWN HISTORY
+   246,091 Ministry of Agriculture survey records, filtered down to
+ one parcel's district and read back as five plates.
+   ───────────────────────────────────────────────────────────────── */
+
+/** A filter on the register: a labelled select cut into the board. */
+function Selector({ label, value, options, onChange }) {
+  return (
+    <label className="block">
+      <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
+        {label}
+      </span>
+      <select className="field-box" value={value} onChange={onChange}>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** One plate on the sheet: its number, what it plots, and how to read it. */
+function Plate({ no, title, note, children, className = '' }) {
+  return (
+    <Panel title={`Plate ${no} · ${title}`} note={note} className={className}>
+      {children}
+    </Panel>
+  );
+}
+
+const AXIS = { fontSize: 10, stroke: 'var(--rule-strong)' };
 
 export default function ProductionPage({ onNavigate }) {
   const { farmInfo, setFarmInfo } = useFarm();
@@ -28,7 +77,7 @@ export default function ProductionPage({ onNavigate }) {
     crop: 'Wheat',
     season: 'All',
     start_year: 1997,
-    end_year: 2015
+    end_year: 2015,
   });
 
   const [analytics, setAnalytics] = useState(null);
@@ -37,24 +86,25 @@ export default function ProductionPage({ onNavigate }) {
 
   // Load initial filter dropdowns
   useEffect(() => {
-    Promise.all([
-      getProductionStates(),
-      getProductionSeasons()
-    ]).then(([st, sn]) => {
-      setStates(st);
-      setSeasons(['All', ...sn]);
-    }).catch(() => {});
+    Promise.all([getProductionStates(), getProductionSeasons()])
+      .then(([st, sn]) => {
+        setStates(st);
+        setSeasons(['All', ...sn]);
+      })
+      .catch(() => {});
   }, []);
 
   // Update districts when state changes
   useEffect(() => {
     if (filters.state && filters.state !== 'All') {
-      getProductionDistricts(filters.state).then(distList => {
-        setDistricts(['All', ...distList]);
-        if (!distList.includes(filters.district)) {
-          setFilters(prev => ({ ...prev, district: distList[0] || 'All' }));
-        }
-      }).catch(() => {});
+      getProductionDistricts(filters.state)
+        .then((distList) => {
+          setDistricts(['All', ...distList]);
+          if (!distList.includes(filters.district)) {
+            setFilters((prev) => ({ ...prev, district: distList[0] || 'All' }));
+          }
+        })
+        .catch(() => {});
     } else {
       setDistricts(['All']);
     }
@@ -64,10 +114,12 @@ export default function ProductionPage({ onNavigate }) {
   useEffect(() => {
     getProductionCrops(
       filters.state !== 'All' ? filters.state : null,
-      filters.district !== 'All' ? filters.district : null
-    ).then(cropList => {
-      setCrops(['All', ...cropList]);
-    }).catch(() => {});
+      filters.district !== 'All' ? filters.district : null,
+    )
+      .then((cropList) => {
+        setCrops(['All', ...cropList]);
+      })
+      .catch(() => {});
   }, [filters.state, filters.district]);
 
   // Fetch analytics data
@@ -78,11 +130,11 @@ export default function ProductionPage({ onNavigate }) {
       const data = await getProductionAnalytics(filters);
       setAnalytics(data);
       if (filters.state !== 'All') {
-        setFarmInfo(prev => ({
+        setFarmInfo((prev) => ({
           ...prev,
           state: filters.state,
           district: filters.district !== 'All' ? filters.district : prev.district,
-          currentCrop: filters.crop !== 'All' ? filters.crop : prev.currentCrop
+          currentCrop: filters.crop !== 'All' ? filters.crop : prev.currentCrop,
         }));
       }
     } catch (err) {
@@ -96,335 +148,329 @@ export default function ProductionPage({ onNavigate }) {
     loadAnalytics();
   }, [filters.state, filters.district, filters.crop, filters.season]);
 
-  const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
+  const holdings = analytics
+    ? [
+        {
+          label: 'Total production',
+          value: analytics.total_production.toLocaleString('en-IN'),
+          unit: 'Metric tonnes',
+          tone: 'var(--ink)',
+        },
+        {
+          label: 'Cultivated area',
+          value: analytics.total_area.toLocaleString('en-IN'),
+          unit: 'Hectares',
+          tone: 'var(--ink)',
+        },
+        {
+          label: 'Calculated yield',
+          value: analytics.calculated_yield,
+          unit: 'Tonnes / hectare',
+          tone: 'var(--determ)',
+        },
+        {
+          label: 'Records analysed',
+          value: analytics.record_count.toLocaleString('en-IN'),
+          unit: 'Survey entries',
+          tone: 'var(--ink)',
+        },
+      ]
+    : [];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      
-      {/* Header */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-800 dark:text-blue-300 mb-2">
-            <span>HISTORICAL ANALYTICS ENGINE</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            India Agricultural Production Intelligence
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Aggregated multi-decade insights across 246,091 official Ministry of Agriculture records (1997–2015).
-          </p>
-        </div>
+    <div className="relative z-0 w-full">
+      <Bloom sheet="production" />
+      <Glassine sheet="production" />
+      <SheetHeader
+        accession="Historical analytics engine · KX-04"
+        title="India agricultural production intelligence"
+        summary="Aggregated multi-decade readings across 246,091 official Ministry of Agriculture survey records, 1997–2015. Filter down to one district and the plates redraw against it."
+        stamp="246,091 records"
+        actions={
+          <button
+            type="button"
+            onClick={() => onNavigate('yield')}
+            className="btn btn-ink btn-sm"
+          >
+            <TrendingUp width={14} height={14} />
+            Predict future yield
+          </button>
+        }
+      />
 
-        <button
-          onClick={() => onNavigate('yield')}
-          className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm flex items-center gap-2 cursor-pointer"
-        >
-          <TrendingUp className="w-4 h-4" />
-          <span>Predict Future Yield</span>
-        </button>
-      </div>
-
-      {/* Filter Toolbar */}
-      <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Filter className="w-4 h-4 text-emerald-600" />
-            <span>Filter Agricultural Records</span>
-          </span>
-          <span className="text-[11px] text-slate-400">Indexed Sub-millisecond Queries</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          
-          {/* State */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              State
-            </label>
-            <select
+      <SheetBody>
+        {/* ══ The filter register ═══════════════════════════════ */}
+        <Panel title="Filter agricultural records" note="Indexed sub-millisecond queries">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <Selector
+              label="State"
               value={filters.state}
-              onChange={(e) => setFilters(prev => ({ ...prev, state: e.target.value }))}
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
-            >
-              {states.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          {/* District */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              District
-            </label>
-            <select
+              options={states}
+              onChange={(e) => setFilters((prev) => ({ ...prev, state: e.target.value }))}
+            />
+            <Selector
+              label="District"
               value={filters.district}
-              onChange={(e) => setFilters(prev => ({ ...prev, district: e.target.value }))}
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
-            >
-              {districts.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
-          </div>
-
-          {/* Crop */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              Crop
-            </label>
-            <select
+              options={districts}
+              onChange={(e) => setFilters((prev) => ({ ...prev, district: e.target.value }))}
+            />
+            <Selector
+              label="Crop"
               value={filters.crop}
-              onChange={(e) => setFilters(prev => ({ ...prev, crop: e.target.value }))}
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
-            >
-              {crops.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-
-          {/* Season */}
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              Season
-            </label>
-            <select
+              options={crops}
+              onChange={(e) => setFilters((prev) => ({ ...prev, crop: e.target.value }))}
+            />
+            <Selector
+              label="Season"
               value={filters.season}
-              onChange={(e) => setFilters(prev => ({ ...prev, season: e.target.value }))}
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
+              options={seasons}
+              onChange={(e) => setFilters((prev) => ({ ...prev, season: e.target.value }))}
+            />
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={loadAnalytics}
+                disabled={loading}
+                className="btn btn-ink btn-sm w-full"
+              >
+                <RefreshCw
+                  width={14}
+                  height={14}
+                  className={loading ? 'animate-spin' : undefined}
+                />
+                Apply filters
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              className="mt-5 flex items-start gap-2.5 border-l-2 py-2 pl-4"
+              style={{ borderColor: 'var(--stamp)' }}
+              role="alert"
             >
-              {seasons.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          {/* Action */}
-          <div className="flex items-end">
-            <button
-              onClick={loadAnalytics}
-              disabled={loading}
-              className="w-full py-1.5 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Apply Filters</span>
-            </button>
-          </div>
-
-        </div>
-      </div>
-
-      {/* KPI Cards (Prompt #12) */}
-      {analytics && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
-              Total Production
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              {analytics.total_production.toLocaleString()}
+              <AlertCircle
+                width={15}
+                height={15}
+                className="mt-0.5 shrink-0"
+                style={{ color: 'var(--stamp)' }}
+              />
+              <span
+                className="text-[0.8125rem] leading-[1.55]"
+                style={{ color: 'var(--stamp)' }}
+              >
+                {error}
+              </span>
             </div>
-            <span className="text-[10px] text-emerald-600 font-bold">Metric Tonnes</span>
-          </div>
+          )}
+        </Panel>
 
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
-              Cultivated Area
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              {analytics.total_area.toLocaleString()}
-            </div>
-            <span className="text-[10px] text-blue-600 font-bold">Hectares</span>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
-              Calculated Yield
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
-              {analytics.calculated_yield}
-            </div>
-            <span className="text-[10px] text-slate-500">Tonnes / Hectare</span>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">
-              Records Analyzed
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
-              {analytics.record_count.toLocaleString()}
-            </div>
-            <span className="text-[10px] text-slate-400">Survey Entries</span>
-          </div>
-
-        </div>
-      )}
-
-      {/* 5 Interactive Charts (Prompt #13) */}
-      {analytics && !analytics.empty && (
-        <div className="space-y-8">
-          
-          {/* Row 1: Chart 1 (Production Trend) & Chart 3 (Yield Trend) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            
-            {/* Chart 1: Production Trend */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Chart 1: Production Trend (Tonnes vs Year)
-                  </h3>
-                  <p className="text-xs text-slate-500">Aggregated annual crop production volume</p>
-                </div>
+        {/* ══ What the filter returned ══════════════════════════ */}
+        {analytics && (
+          <dl
+            className="mt-8 grid grid-cols-2 gap-px lg:grid-cols-4"
+            style={{ background: 'var(--rule)', border: '1px solid var(--rule)' }}
+          >
+            {holdings.map((h) => (
+              <div key={h.label} className="p-5" style={{ background: 'var(--sheet-raised)' }}>
+                <dt className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                  {h.label}
+                </dt>
+                <dd
+                  className="accession m-0 mt-2.5 text-[1.625rem] leading-none sm:text-[2rem]"
+                  style={{ color: h.tone }}
+                >
+                  {h.value}
+                </dd>
+                <dd
+                  className="label-typed-sm mt-2.5 mb-0"
+                  style={{ color: 'var(--ink-faint)' }}
+                >
+                  {h.unit}
+                </dd>
               </div>
+            ))}
+          </dl>
+        )}
+
+        {/* ══ The five plates ═══════════════════════════════════ */}
+        {analytics && !analytics.empty && (
+          <div className="mt-8 flex flex-col gap-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Plate no="01" title="Production trend" note="Tonnes vs year">
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={analytics.production_trend}>
+                      <CartesianGrid strokeDasharray="2 4" vertical={false} />
+                      <XAxis dataKey="year" {...AXIS} />
+                      <YAxis {...AXIS} />
+                      <Tooltip
+                        content={<SheetTooltip unit=" t" />}
+                        cursor={{ stroke: 'var(--rule-strong)' }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="production"
+                        name="Production"
+                        stroke="var(--determ)"
+                        strokeWidth={2}
+                        dot={{ r: 2.5, fill: 'var(--determ)', strokeWidth: 0 }}
+                        activeDot={{ r: 5, fill: 'var(--determ)', strokeWidth: 0 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p
+                  className="mt-4 mb-0 border-t pt-3 text-[0.75rem] leading-[1.55]"
+                  style={{ color: 'var(--ink-faint)', borderColor: 'var(--rule)' }}
+                >
+                  Aggregated annual harvest volume for the selection above.
+                </p>
+              </Plate>
+
+              <Plate no="03" title="Historical yield" note="Tonnes / hectare">
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={analytics.yield_trend}>
+                      <CartesianGrid strokeDasharray="2 4" vertical={false} />
+                      <XAxis dataKey="year" {...AXIS} />
+                      <YAxis {...AXIS} />
+                      <Tooltip
+                        content={<SheetTooltip unit=" t/ha" />}
+                        cursor={{ fill: 'color-mix(in oklab, var(--ink) 5%, transparent)' }}
+                      />
+                      <Bar dataKey="yield" name="Yield" fill="var(--specimen)" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <p
+                  className="mt-4 mb-0 border-t pt-3 text-[0.75rem] leading-[1.55]"
+                  style={{ color: 'var(--ink-faint)', borderColor: 'var(--rule)' }}
+                >
+                  Yield is derived — annual production divided by cultivated area, not a
+                  separately surveyed figure.
+                </p>
+              </Plate>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <Plate no="04" title="Top crops by production" note="Ranked · top 10">
+                  <div className="h-72 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        layout="vertical"
+                        data={analytics.top_crops}
+                        margin={{ top: 5, right: 20, left: 30, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="2 4" horizontal={false} />
+                        <XAxis type="number" {...AXIS} />
+                        <YAxis type="category" dataKey="crop" {...AXIS} width={90} />
+                        <Tooltip
+                          content={<SheetTooltip unit=" t" />}
+                          cursor={{ fill: 'color-mix(in oklab, var(--ink) 5%, transparent)' }}
+                        />
+                        <Bar dataKey="production" name="Production" fill="var(--determ)" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </Plate>
+              </div>
+
+              <div className="lg:col-span-5">
+                <Plate
+                  no="05"
+                  title="Seasonal share"
+                  note="Kharif · Rabi · Summer · Whole year"
+                >
+                  <div className="flex h-72 w-full items-center justify-center">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={analytics.season_distribution}
+                          dataKey="production"
+                          nameKey="season"
+                          cx="50%"
+                          cy="50%"
+                          outerRadius={82}
+                          innerRadius={46}
+                          paddingAngle={2}
+                          stroke="var(--sheet-raised)"
+                          strokeWidth={1}
+                          label={({ season, percent }) =>
+                            `${season} ${(percent * 100).toFixed(0)}%`
+                          }
+                          labelLine={false}
+                        >
+                          {analytics.season_distribution.map((entry, index) => (
+                            <Cell
+                              key={`cell-${index}`}
+                              fill={CHART_INKS[index % CHART_INKS.length]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip content={<SheetTooltip unit=" t" />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </Plate>
+              </div>
+            </div>
+
+            <Plate no="02" title="Area against production" note="Correlation · scatter">
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={analytics.production_trend}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="year" fontSize={11} stroke="#94a3b8" />
-                    <YAxis fontSize={11} stroke="#94a3b8" />
-                    <Tooltip 
-                      formatter={(val) => [`${Number(val).toLocaleString()} Tonnes`, 'Production']}
-                      contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
+                  <ScatterChart margin={{ top: 20, right: 20, bottom: 10, left: 10 }}>
+                    <CartesianGrid strokeDasharray="2 4" />
+                    <XAxis type="number" dataKey="area" name="Area (ha)" {...AXIS} />
+                    <YAxis type="number" dataKey="production" name="Production (t)" {...AXIS} />
+                    <Tooltip
+                      cursor={{ strokeDasharray: '2 4', stroke: 'var(--rule-strong)' }}
+                      content={<SheetTooltip />}
                     />
-                    <Line type="monotone" dataKey="production" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 6 }} />
-                  </LineChart>
+                    <Scatter
+                      name="Survey record"
+                      data={analytics.area_vs_production}
+                      fill="var(--determ)"
+                      fillOpacity={0.5}
+                    />
+                  </ScatterChart>
                 </ResponsiveContainer>
               </div>
-            </div>
-
-            {/* Chart 3: Calculated Yield Trend */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Chart 3: Historical Yield Trend (Tonnes/Ha)
-                  </h3>
-                  <p className="text-xs text-slate-500">Yield = Annual Production / Cultivated Area</p>
-                </div>
-              </div>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={analytics.yield_trend}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="year" fontSize={11} stroke="#94a3b8" />
-                    <YAxis fontSize={11} stroke="#94a3b8" />
-                    <Tooltip 
-                      formatter={(val) => [`${val} t/ha`, 'Yield']}
-                      contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
-                    />
-                    <Bar dataKey="yield" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
+              <p
+                className="mt-4 mb-0 border-t pt-3 text-[0.75rem] leading-[1.55]"
+                style={{ color: 'var(--ink-faint)', borderColor: 'var(--rule)' }}
+              >
+                Each mark is one surveyed record. Density along the diagonal is the district's
+                own yield band.
+              </p>
+            </Plate>
           </div>
+        )}
 
-          {/* Row 2: Chart 4 (Top Crops) & Chart 5 (Season Analysis) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            {/* Chart 4: Top Crops Horizontal Bar */}
-            <div className="lg:col-span-7 p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Chart 4: Top Crops by Regional Production
-                </h3>
-                <p className="text-xs text-slate-500">Top 10 cultivated crops sorted by total harvest volume</p>
-              </div>
-              <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart 
-                    layout="vertical" 
-                    data={analytics.top_crops}
-                    margin={{ top: 5, right: 20, left: 30, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis type="number" fontSize={11} stroke="#94a3b8" />
-                    <YAxis type="category" dataKey="crop" fontSize={11} stroke="#94a3b8" width={90} />
-                    <Tooltip 
-                      formatter={(val) => [`${Number(val).toLocaleString()} Tonnes`, 'Total Production']}
-                      contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
-                    />
-                    <Bar dataKey="production" fill="#10b981" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Chart 5: Season Distribution Pie */}
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Chart 5: Seasonal Agricultural Share
-                </h3>
-                <p className="text-xs text-slate-500">Kharif, Rabi, Summer, Winter &amp; Whole Year</p>
-              </div>
-              <div className="h-72 w-full flex items-center justify-center">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={analytics.season_distribution}
-                      dataKey="production"
-                      nameKey="season"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={85}
-                      innerRadius={45}
-                      paddingAngle={4}
-                      label={({ season, percent }) => `${season} (${(percent * 100).toFixed(0)}%)`}
-                      labelLine={false}
-                    >
-                      {analytics.season_distribution.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      formatter={(val) => [`${Number(val).toLocaleString()} Tonnes`, 'Production']}
-                      contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
+        {/* ══ Nothing was accessioned for this selection ════════ */}
+        {analytics?.empty && (
+          <div
+            className="grain-sunk mt-8 border p-10 text-center sm:p-14"
+            style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
+            role="status"
+          >
+            <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
+              No records accessioned
+            </p>
+            <h3 className="determination-xs mt-4 mb-0" style={{ color: 'var(--ink)' }}>
+              Nothing in the register matches this selection.
+            </h3>
+            <p
+              className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
+              style={{ color: 'var(--ink-soft)', maxWidth: '48ch' }}
+            >
+              Broaden the filters — choose <em>All</em> seasons, or a widely surveyed crop such
+              as Rice or Wheat.
+            </p>
           </div>
-
-          {/* Row 3: Chart 2 (Area vs Production Scatter Plot) */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-4">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Chart 2: Area vs Production Correlation
-              </h3>
-              <p className="text-xs text-slate-500">Scatter distribution showing production density across farm plot sizes</p>
-            </div>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 20, right: 20, bottom: 10, left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis type="number" dataKey="area" name="Area (ha)" fontSize={11} stroke="#94a3b8" />
-                  <YAxis type="number" dataKey="production" name="Production (t)" fontSize={11} stroke="#94a3b8" />
-                  <Tooltip 
-                    cursor={{ strokeDasharray: '3 3' }}
-                    contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px', fontSize: '12px' }}
-                    formatter={(val, name) => [Number(val).toLocaleString(), name]}
-                  />
-                  <Scatter name="Farms" data={analytics.area_vs_production} fill="#10b981" opacity={0.6} />
-                </ScatterChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-        </div>
-      )}
-
-      {/* Empty State */}
-      {analytics?.empty && (
-        <div className="p-12 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center space-y-3">
-          <AlertCircle className="w-10 h-10 text-slate-400 mx-auto" />
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
-            No agricultural records found for this selection.
-          </h3>
-          <p className="text-xs text-slate-500">
-            Please broaden your filter selections (e.g. choose "All" seasons or select a major crop like Rice or Wheat).
-          </p>
-        </div>
-      )}
-
+        )}
+      </SheetBody>
     </div>
   );
 }

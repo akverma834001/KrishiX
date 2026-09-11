@@ -20,13 +20,15 @@ from app.services.advisor_service import KrishiMitraAdvisor
 
 from app.api.endpoints import crop, health, production, yield_pred, advisor, report, system
 
-# Base directory paths
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ARTIFACTS_DIR = os.path.join(BASE_DIR, "backend", "artifacts")
-DATA_DIR = os.path.join(BASE_DIR, "data")
-PLANTVILLAGE_DIR = os.path.join(DATA_DIR, "plantvillage")
-SAMPLES_DIR = os.path.join(PLANTVILLAGE_DIR, "samples")
-DB_PATH = os.path.join(DATA_DIR, "crop_production", "crop_production.db")
+# Base directory paths (env-overridable; see app/config.py)
+from app.config import (
+    ARTIFACTS_DIR,
+    PLANTVILLAGE_DIR,
+    SAMPLES_DIR,
+    DB_PATH,
+    CORS_ORIGINS,
+    CORS_ALLOW_CREDENTIALS,
+)
 
 print("Initializing Krishi360 AI Engines...")
 crop_service = CropRecommendationService(artifacts_dir=ARTIFACTS_DIR)
@@ -50,8 +52,8 @@ app = FastAPI(
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=CORS_ALLOW_CREDENTIALS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

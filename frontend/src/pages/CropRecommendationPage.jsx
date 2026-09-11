@@ -2,12 +2,21 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowRight } from 'lucide-react';
 import { recommendCrop } from '../services/api';
 import { useFarm } from '../context/FarmContext';
-import { SheetHeader, SheetBody, Panel, SectionRule, Meter, Marginal } from '../components/Sheet';
+import {
+  SheetHeader,
+  SheetBody,
+  Panel,
+  SectionRule,
+  Meter,
+  Marginal,
+} from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
 
 /* ─────────────────────────────────────────────────────────────────
    SHEET 02 · SOIL & CLIMATE DETERMINATION
    Seven measurements are entered on the left; the register on the
-   right ranks 22 crops against them and shows its working.
+ right ranks 22 crops against them and shows its working.
    ───────────────────────────────────────────────────────────────── */
 
 const PRESETS = [
@@ -76,35 +85,68 @@ function Scale({ label, value, unit, min, max, step, onChange, marks }) {
 }
 
 export default function CropRecommendationPage({ onNavigate }) {
-  const { soilParams, setSoilParams, farmInfo, setFarmInfo, setLatestRecommendation } = useFarm();
+  const { soilParams, setSoilParams, farmInfo, setFarmInfo, setLatestRecommendation } =
+    useFarm();
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
   const handleInputChange = (field, value) => {
-    setSoilParams(prev => ({
+    setSoilParams((prev) => ({
       ...prev,
-      [field]: parseFloat(value) || 0
+      [field]: parseFloat(value) || 0,
     }));
   };
 
   const handleFarmInfoChange = (field, value) => {
-    setFarmInfo(prev => ({
+    setFarmInfo((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
   const loadPreset = (cropType) => {
     if (cropType === 'rice') {
-      setSoilParams({ n: 90, p: 42, k: 43, temperature: 24.5, humidity: 82.0, ph: 6.5, rainfall: 220.0 });
+      setSoilParams({
+        n: 90,
+        p: 42,
+        k: 43,
+        temperature: 24.5,
+        humidity: 82.0,
+        ph: 6.5,
+        rainfall: 220.0,
+      });
     } else if (cropType === 'cotton') {
-      setSoilParams({ n: 120, p: 40, k: 20, temperature: 26.0, humidity: 80.0, ph: 7.2, rainfall: 75.0 });
+      setSoilParams({
+        n: 120,
+        p: 40,
+        k: 20,
+        temperature: 26.0,
+        humidity: 80.0,
+        ph: 7.2,
+        rainfall: 75.0,
+      });
     } else if (cropType === 'apple') {
-      setSoilParams({ n: 25, p: 130, k: 200, temperature: 22.0, humidity: 92.0, ph: 6.0, rainfall: 110.0 });
+      setSoilParams({
+        n: 25,
+        p: 130,
+        k: 200,
+        temperature: 22.0,
+        humidity: 92.0,
+        ph: 6.0,
+        rainfall: 110.0,
+      });
     } else if (cropType === 'chickpea') {
-      setSoilParams({ n: 40, p: 68, k: 80, temperature: 18.5, humidity: 16.5, ph: 7.3, rainfall: 80.0 });
+      setSoilParams({
+        n: 40,
+        p: 68,
+        k: 80,
+        temperature: 18.5,
+        humidity: 16.5,
+        ph: 7.3,
+        rainfall: 80.0,
+      });
     }
   };
 
@@ -124,7 +166,7 @@ export default function CropRecommendationPage({ onNavigate }) {
         rainfall: soilParams.rainfall,
         state: farmInfo.state,
         district: farmInfo.district,
-        farm_area: farmInfo.area
+        farm_area: farmInfo.area,
       };
 
       const data = await recommendCrop(payload);
@@ -138,7 +180,10 @@ export default function CropRecommendationPage({ onNavigate }) {
   };
 
   return (
-    <div className="w-full">
+    <div className="relative z-0 w-full">
+      <Bloom sheet="crop-recommendation" />
+      <Glassine sheet="crop-recommendation" />
+
       <SheetHeader
         accession="Soil & climate engine · KX-02"
         title="Find the right crop for your farm"
@@ -172,12 +217,10 @@ export default function CropRecommendationPage({ onNavigate }) {
 
       <SheetBody>
         <div className="grid items-start gap-8 lg:grid-cols-12">
-
           {/* ══ The entry register ═══════════════════════════════ */}
           <div className="lg:col-span-5">
-            <Panel title="Farm & soil parameters" note="7 measurements" className="lay">
+            <Panel title="Farm & soil parameters" note="7 measurements">
               <form onSubmit={handleSubmit}>
-
                 {/* ── Where the sample was taken ───────────────── */}
                 <SectionRule title="Accession" note="Location" />
                 <div className="mt-4 grid grid-cols-2 gap-4">
@@ -203,7 +246,9 @@ export default function CropRecommendationPage({ onNavigate }) {
                       step="0.1"
                       min="0.1"
                       value={farmInfo.area}
-                      onChange={(e) => handleFarmInfoChange('area', parseFloat(e.target.value) || 1)}
+                      onChange={(e) =>
+                        handleFarmInfoChange('area', parseFloat(e.target.value) || 1)
+                      }
                     />
                   </div>
                 </div>
@@ -298,7 +343,10 @@ export default function CropRecommendationPage({ onNavigate }) {
                       className="mt-0.5 shrink-0"
                       style={{ color: 'var(--stamp)' }}
                     />
-                    <span className="text-[0.8125rem] leading-[1.55]" style={{ color: 'var(--stamp)' }}>
+                    <span
+                      className="text-[0.8125rem] leading-[1.55]"
+                      style={{ color: 'var(--stamp)' }}
+                    >
                       {error}
                     </span>
                   </div>
@@ -314,10 +362,9 @@ export default function CropRecommendationPage({ onNavigate }) {
 
           {/* ══ The determination ════════════════════════════════ */}
           <div className="flex flex-col gap-6 lg:col-span-7">
-
             {!result && !loading && (
               <div
-                className="grain-sunk lay border p-10 text-center sm:p-14"
+                className="grain-sunk border p-10 text-center sm:p-14"
                 style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
               >
                 <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
@@ -330,8 +377,8 @@ export default function CropRecommendationPage({ onNavigate }) {
                   className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
                   style={{ color: 'var(--ink-soft)', maxWidth: '46ch' }}
                 >
-                  Enter the soil parameters or load one of the presets above, then determine
-                  the crop to see ranked confidence and the feature attribution behind it.
+                  Enter the soil parameters or load one of the presets above, then determine the
+                  crop to see ranked confidence and the feature attribution behind it.
                 </p>
                 <button
                   type="button"
@@ -349,12 +396,18 @@ export default function CropRecommendationPage({ onNavigate }) {
                 <section className="field-ink p-6 sm:p-8">
                   <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
                     <div className="min-w-0">
-                      <p className="label-typed-sm m-0 mb-3" style={{ color: 'var(--specimen-hi)' }}>
+                      <p
+                        className="label-typed-sm m-0 mb-3"
+                        style={{ color: 'var(--specimen-hi)' }}
+                      >
                         Top recommendation
                       </p>
                       <h2
                         className="determination m-0"
-                        style={{ color: 'var(--on-ink)', fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
+                        style={{
+                          color: 'var(--on-ink)',
+                          fontSize: 'clamp(2.25rem, 5vw, 3.75rem)',
+                        }}
                       >
                         {result.recommended_crop}
                       </h2>
@@ -371,7 +424,10 @@ export default function CropRecommendationPage({ onNavigate }) {
                       className="m-0 shrink-0 border-l pl-6"
                       style={{ borderColor: 'var(--on-ink-rule)' }}
                     >
-                      <dt className="label-typed-sm m-0" style={{ color: 'var(--on-ink-soft)' }}>
+                      <dt
+                        className="label-typed-sm m-0"
+                        style={{ color: 'var(--on-ink-soft)' }}
+                      >
                         Confidence
                       </dt>
                       <dd
@@ -430,10 +486,7 @@ export default function CropRecommendationPage({ onNavigate }) {
                 </Panel>
 
                 {/* ── The working ────────────────────────────── */}
-                <Panel
-                  title={`Why ${result.recommended_crop}?`}
-                  note="Feature attribution"
-                >
+                <Panel title={`Why ${result.recommended_crop}?`} note="Feature attribution">
                   <p
                     className="mt-0 mb-0 text-[0.875rem] leading-[1.6]"
                     style={{ color: 'var(--ink-soft)', maxWidth: '64ch' }}
@@ -442,7 +495,10 @@ export default function CropRecommendationPage({ onNavigate }) {
                     envelope the model learned for this crop.
                   </p>
 
-                  <div className="mt-7 grid gap-px sm:grid-cols-2" style={{ background: 'var(--rule)' }}>
+                  <div
+                    className="mt-7 grid gap-px sm:grid-cols-2"
+                    style={{ background: 'var(--rule)' }}
+                  >
                     {result.feature_explanations.map((feat) => {
                       const optimal = feat.status === 'Optimal';
                       return (
@@ -532,8 +588,8 @@ export default function CropRecommendationPage({ onNavigate }) {
                     Responsible AI notice
                   </p>
                   <Marginal>
-                    {result.disclaimer} Never treat a model prediction as guaranteed success
-                    or as a substitute for professional soil laboratory testing.
+                    {result.disclaimer} Never treat a model prediction as guaranteed success or
+                    as a substitute for professional soil laboratory testing.
                   </Marginal>
                 </div>
               </>

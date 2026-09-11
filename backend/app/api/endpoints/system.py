@@ -3,13 +3,15 @@ import sqlite3
 from fastapi import APIRouter
 from typing import Dict, Any
 
+from app.config import DB_PATH
+
 router = APIRouter(prefix="/system", tags=["System & Datasets"])
 
 @router.get("/stats")
 async def get_system_dataset_stats() -> Dict[str, Any]:
-    base_dir = r"C:\Users\abhis\.gemini\antigravity\scratch\krishi360"
-    db_path = os.path.join(base_dir, "data", "crop_production", "crop_production.db")
-    
+    db_path = DB_PATH
+
+    # Fallbacks below are used only when the production database is unavailable.
     prod_count = 246091
     state_count = 33
     district_count = 646

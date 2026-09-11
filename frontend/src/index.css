@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* The theme toggle drives a `.dark` class on <html>, so the dark variant
    keys off that class rather than the OS preference. */
@@ -37,6 +37,11 @@
   --specimen: #4b5d2a; /* pressed leaf olive — 5.85:1 */
   --specimen-hi: #7c9a3e;
 
+  /* Bloom — bold, dark, visible live green blobs (#18ff56 with deep dark green core) */
+  --bloom: 24 255 86; /* #18ff56 */
+  --bloom-dark: 8 92 34; /* #085c22 deep rich dark green core so it reads dark and bold */
+  --bloom-peak: 0.72; /* rich dark opacity — clearly seen by eyes */
+
   /* ── The inverted field and what sits on it ── */
   --field: #16211b;
   --on-ink: #e9e7de;
@@ -49,13 +54,13 @@
 
   /* ── Module ── */
   --rail: 4.5rem;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --gutter: clamp(1.5rem, 5vw, 6rem);
   --measure: 68ch;
 
   /* ── Type stacks ── */
-  --font-geist-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-geist-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
-  --font-raleway: "Raleway", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-geist-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', monospace;
+  --font-raleway: 'Raleway', 'Geist', ui-sans-serif, system-ui, sans-serif;
 
   --radius: 0.125rem; /* archival: cut edges, not rounded chrome */
 }
@@ -83,6 +88,9 @@
   --determ-soft: #4ea184;
   --specimen: #a3bf66;
   --specimen-hi: #c0d982;
+
+  --bloom-dark: 14 165 58; /* deep luminous emerald green */
+  --bloom-peak: 0.65;
 
   --field: #0a0f0c;
   --on-ink: #e7e5db;
@@ -141,7 +149,10 @@
     background-color: var(--sheet);
     color: var(--ink);
     font-family: var(--font-geist-sans);
-    font-feature-settings: "kern" 1, "liga" 1, "cv05" 1;
+    font-feature-settings:
+      'kern' 1,
+      'liga' 1,
+      'cv05' 1;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
@@ -160,7 +171,7 @@
 
   /* The mount board's own tooth — a fibre grain, not a noise overlay */
   body::before {
-    content: "";
+    content: '';
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -181,7 +192,7 @@
 
   /* Numerals in every data context are tabular and lining */
   .font-mono,
-  [class*="font-mono"],
+  [class*='font-mono'],
   table,
   time,
   data {
@@ -419,7 +430,7 @@
 }
 
 .btn:disabled,
-.btn[aria-disabled="true"] {
+.btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
@@ -537,12 +548,15 @@ select.field-box {
   appearance: none;
   cursor: pointer;
   padding-right: 1.9rem;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position:
     calc(100% - 1rem) calc(50% + 1px),
     calc(100% - 0.7rem) calc(50% + 1px);
-  background-size: 5px 5px, 5px 5px;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
 }
 textarea.field-box {
@@ -604,67 +618,15 @@ textarea.field-box {
   color: #f2f4ea;
 }
 
-/* ═══ Motion: the lay-down ════════════════════════════════════════
-   One authored moment. A slip is laid onto the sheet: it settles
-   down and its shadow catches. Content is visible by default and
-   only hides once JS has confirmed it can animate it back in.
+/* ═══ Motion ═════════════════════════════════════════════════════
+   The sheet does not animate itself in. Content is on the board the
+   moment the board is. Motion is reserved for what the reader is
+   doing right now: a control answering a hover, a press, a focus.
    ═══════════════════════════════════════════════════════════════ */
-
-[data-motion="on"] .lay {
-  opacity: 0;
-  transform: translate3d(0, 1.1rem, 0);
-  filter: blur(3px);
-}
-
-[data-motion="on"] .lay.laid {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: blur(0);
-  transition:
-    opacity 0.75s var(--lay),
-    transform 0.85s var(--lay),
-    filter 0.6s var(--lay);
-}
-
-/* Rules draw themselves along the sheet */
-[data-motion="on"] .draw-rule {
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-[data-motion="on"] .draw-rule.laid {
-  transform: scaleX(1);
-  transition: transform 1.1s var(--lay);
-}
-
-.lay-1 {
-  transition-delay: 0.06s;
-}
-.lay-2 {
-  transition-delay: 0.12s;
-}
-.lay-3 {
-  transition-delay: 0.18s;
-}
-.lay-4 {
-  transition-delay: 0.24s;
-}
-.lay-5 {
-  transition-delay: 0.3s;
-}
-.lay-6 {
-  transition-delay: 0.36s;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  [data-motion="on"] .lay,
-  [data-motion="on"] .draw-rule {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
   }
   *,
   *::before,
@@ -790,7 +752,7 @@ textarea.field-box {
 
 .slip::before {
   /* the mounting tape holding the slip to the board */
-  content: "";
+  content: '';
   position: absolute;
   top: -5px;
   left: 1.6rem;
@@ -866,6 +828,68 @@ textarea.field-box {
   background: color-mix(in oklab, var(--on-ink) 5%, transparent);
 }
 
+/* ═══ Margin specimen & glassine ═════════════════════
+   The fragment is laid on the board in pressed-leaf ink, kept faint
+   enough that register type crossing it still clears 4.5:1. The
+   glassine is a cut strip of archival interleaf: hairline edges top
+   and bottom, an uneven wash down its depth, and whatever lies under
+   it read through the sheet rather than around it.
+   ══════════════════════════════════════════════════════════════ */
+
+.specimen-fragment {
+  color: var(--specimen-hi);
+  opacity: 0.1;
+}
+.dark .specimen-fragment {
+  opacity: 0.14;
+}
+
+.glassine {
+  position: absolute;
+  left: -22%;
+  width: 144%;
+  background: linear-gradient(
+    177deg,
+    color-mix(in oklab, var(--sheet-raised) 38%, transparent),
+    color-mix(in oklab, var(--sheet-raised) 10%, transparent) 42%,
+    color-mix(in oklab, var(--sheet-raised) 32%, transparent)
+  );
+  border-top: 1px solid color-mix(in oklab, var(--rule) 60%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--rule) 42%, transparent);
+}
+
+/* The interleaf only diffuses where the browser can read the board
+   behind it; without that it is still a strip of paper on the sheet. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glassine {
+    -webkit-backdrop-filter: blur(7px) saturate(1.18);
+    backdrop-filter: blur(7px) saturate(1.18);
+  }
+}
+
+/* ═══ Bloom ═══════════════════════════════════════════
+   A soft field of the live green, sunk beneath every mark on the
+   sheet. Drawn as a radial gradient rather than a blurred disc: the
+   falloff is smooth at any size and costs the compositor nothing,
+   where a 150px blur on a 700px box repaints on every scroll.
+   Each blob carries its own --bloom-a, scaled off the theme's peak.
+   ════════════════════════════════════════════════════════════ */
+
+.bloom {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    rgb(var(--bloom-dark) / var(--bloom-a)) 0%,
+    rgb(var(--bloom) / calc(var(--bloom-a) * 0.85)) 42%,
+    rgb(var(--bloom) / calc(var(--bloom-a) * 0.35)) 72%,
+    rgb(var(--bloom) / 0) 100%
+  );
+  filter: blur(36px);
+  transform: translate3d(0, 0, 0);
+}
+
 /* ═══ Utility ═════════════════════════════════════════════════════ */
 
 .shell {
@@ -876,18 +900,20 @@ textarea.field-box {
 }
 
 .grain-sunk {
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 7px,
-      color-mix(in oklab, var(--ink) 3%, transparent) 7px 8px
-    );
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 7px,
+    color-mix(in oklab, var(--ink) 3%, transparent) 7px 8px
+  );
 }
 
 /* Hairline module grid, the sheet's own registration */
 .module-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--ink) 4.5%, transparent) 1px, transparent 1px);
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--ink) 4.5%, transparent) 1px,
+    transparent 1px
+  );
   background-size: calc(100% / 6) 100%;
 }
 
@@ -948,7 +974,7 @@ textarea.field-box {
    ═══════════════════════════════════════════════════════════════ */
 
 svg.lucide,
-[class*="lucide-"] {
+[class*='lucide-'] {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -960,4 +986,248 @@ svg.lucide,
   justify-content: center;
   display: flex;
   flex-direction: column;
+}
+
+/* ═══ Interactive controls ════════════════════════════════════════
+   Everything the reader can act on answers back. These carry their
+   own colour so a hover, a press and a focus can actually change it
+   — an inline style would win over any rule below.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* The register index along the ruled strip */
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.7rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--ink-faint);
+  transition: color 0.18s var(--settle);
+}
+.nav-item .nav-no {
+  color: var(--rule-strong);
+  transition: color 0.18s var(--settle);
+}
+.nav-item:hover,
+.nav-item:focus-visible {
+  color: var(--ink);
+}
+.nav-item:hover .nav-no {
+  color: var(--stamp);
+}
+/* the hairline a hover draws under the label, before it is stamped */
+.nav-item::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--rule-strong);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s var(--settle);
+}
+.nav-item:hover::after {
+  transform: scaleX(1);
+}
+.nav-item[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.nav-item[aria-current='page'] .nav-no {
+  color: var(--stamp);
+}
+.nav-item[aria-current='page']::after {
+  background: var(--stamp);
+  transform: scaleX(1);
+}
+
+/* A typed chip that acts: a preset, a suggested query, a filter */
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition:
+    color 0.18s var(--settle),
+    border-color 0.18s var(--settle),
+    background-color 0.18s var(--settle);
+}
+.chip-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.chip-btn:active {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+}
+.chip-btn-determ {
+  color: var(--determ);
+  border-color: color-mix(in oklab, var(--determ) 45%, transparent);
+}
+.chip-btn-determ:hover {
+  color: var(--determ);
+  border-color: var(--determ);
+  background: color-mix(in oklab, var(--determ) 8%, transparent);
+}
+
+/* The segmented control the language sits in */
+.seg {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule-strong);
+}
+.seg-item {
+  padding: 0.5rem 0.6rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink-faint);
+  transition:
+    color 0.18s var(--settle),
+    background-color 0.18s var(--settle);
+}
+.seg-item:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.seg-item[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--sheet-raised);
+}
+
+/* A square control cut into the board: theme, close, menu */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition:
+    color 0.18s var(--settle),
+    border-color 0.18s var(--settle),
+    background-color 0.18s var(--settle);
+}
+.icon-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+/* A whole mounted panel that is itself the control */
+.mount-btn {
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition:
+    transform 0.28s var(--settle),
+    box-shadow 0.28s var(--settle),
+    border-color 0.28s var(--settle);
+}
+.mount-btn:hover,
+.mount-btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--rule-strong);
+  box-shadow:
+    0 1px 1px color-mix(in oklab, var(--sheet-deep) 70%, transparent),
+    0 16px 32px -14px color-mix(in oklab, var(--sheet-deep) 100%, transparent);
+}
+.mount-btn .go {
+  transition: transform 0.28s var(--settle);
+}
+.mount-btn:hover .go {
+  transform: translateX(3px);
+}
+
+/* A row on the ruled register that navigates */
+.row-btn {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--ink-soft);
+  transition:
+    color 0.18s var(--settle),
+    background-color 0.18s var(--settle);
+}
+.row-btn:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 3.5%, transparent);
+}
+
+/* Typed text links, on the board and on the ink field */
+.link-typed {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink-faint);
+  transition: color 0.18s var(--settle);
+}
+.link-typed:hover {
+  color: var(--ink);
+}
+.link-determ {
+  color: var(--determ);
+}
+.link-determ:hover {
+  color: var(--determ-soft);
+}
+.link-stamp {
+  color: var(--stamp);
+}
+.link-stamp:hover {
+  color: var(--stamp-deep);
+}
+.field-ink .link-typed {
+  color: var(--on-ink-soft);
+}
+.field-ink .link-typed:hover {
+  color: var(--on-ink);
+}
+.field-ink .link-determ {
+  color: var(--specimen-hi);
+}
+.field-ink .link-determ:hover {
+  color: var(--on-ink);
+}
+.field-ink .row-btn {
+  color: var(--on-ink-soft);
+}
+.field-ink .row-btn:hover {
+  color: var(--on-ink);
+  background: color-mix(in oklab, var(--on-ink) 6%, transparent);
+}
+
+/* Skip to the sheet — the first stop for a keyboard reader */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--sheet-raised);
+  text-decoration: none;
 }

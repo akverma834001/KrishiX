@@ -1,0 +1,24 @@
+.git/
+.gitignore
+
+# The frontend deploys to Vercel, not into this image.
+frontend/
+
+# Local Python state — never bake a Windows venv into a Linux image.
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+backend/requirements.txt.utf16.bak
+
+# Raw CSVs; the API reads the prebuilt crop_production.db instead.
+data/crop_production/*.csv
+data/crop_recommendation/*.csv
+
+*.bat
+*.bat.bak
+*.md
+.env
+.env.*
+!.env.example
+vercel.json
+.vercelignore

@@ -4,10 +4,10 @@ const FarmContext = createContext();
 
 export const FarmProvider = ({ children }) => {
   const [farmInfo, setFarmInfo] = useState({
-    state: "Punjab",
-    district: "LUDHIANA",
+    state: 'Punjab',
+    district: 'LUDHIANA',
     area: 3.5,
-    currentCrop: "Wheat"
+    currentCrop: 'Wheat',
   });
 
   const [soilParams, setSoilParams] = useState({
@@ -17,7 +17,7 @@ export const FarmProvider = ({ children }) => {
     temperature: 24.5,
     humidity: 78.0,
     ph: 6.5,
-    rainfall: 820.0
+    rainfall: 820.0,
   });
 
   const [latestRecommendation, setLatestRecommendation] = useState(null);
@@ -35,22 +35,34 @@ export const FarmProvider = ({ children }) => {
         temperature: 21.7,
         humidity: 80.3,
         ph: 6.8,
-        rainfall: 226.5
+        rainfall: 226.5,
       });
-      setFarmInfo(prev => ({ ...prev, state: "West Bengal", district: "BURDWAN", area: 2.0, currentCrop: "Rice" }));
+      setFarmInfo((prev) => ({
+        ...prev,
+        state: 'West Bengal',
+        district: 'BURDWAN',
+        area: 2.0,
+        currentCrop: 'Rice',
+      }));
     } else if (scenario === 2) {
       // Disease Detection Demo
-      setFarmInfo(prev => ({ ...prev, currentCrop: "Potato" }));
+      setFarmInfo((prev) => ({ ...prev, currentCrop: 'Potato' }));
     } else if (scenario === 3) {
       // Production Intelligence Demo
-      setFarmInfo(prev => ({ ...prev, state: "Maharashtra", district: "NASHIK", area: 4.0, currentCrop: "Sugarcane" }));
+      setFarmInfo((prev) => ({
+        ...prev,
+        state: 'Maharashtra',
+        district: 'NASHIK',
+        area: 4.0,
+        currentCrop: 'Sugarcane',
+      }));
     } else if (scenario === 4) {
       // Complete Farm Analysis Demo
       setFarmInfo({
-        state: "Punjab",
-        district: "LUDHIANA",
+        state: 'Punjab',
+        district: 'LUDHIANA',
         area: 3.0,
-        currentCrop: "Rice"
+        currentCrop: 'Rice',
       });
       setSoilParams({
         n: 90,
@@ -59,27 +71,29 @@ export const FarmProvider = ({ children }) => {
         temperature: 25.0,
         humidity: 80.0,
         ph: 6.5,
-        rainfall: 850.0
+        rainfall: 850.0,
       });
     }
   };
 
   return (
-    <FarmContext.Provider value={{
-      farmInfo,
-      setFarmInfo,
-      soilParams,
-      setSoilParams,
-      latestRecommendation,
-      setLatestRecommendation,
-      latestHealth,
-      setLatestHealth,
-      latestYield,
-      setLatestYield,
-      farmReport,
-      setFarmReport,
-      loadDemoScenario
-    }}>
+    <FarmContext.Provider
+      value={{
+        farmInfo,
+        setFarmInfo,
+        soilParams,
+        setSoilParams,
+        latestRecommendation,
+        setLatestRecommendation,
+        latestHealth,
+        setLatestHealth,
+        latestYield,
+        setLatestYield,
+        farmReport,
+        setFarmReport,
+        loadDemoScenario,
+      }}
+    >
       {children}
     </FarmContext.Provider>
   );

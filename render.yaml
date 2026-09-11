@@ -1,0 +1,26 @@
+# Render blueprint for the Krishi360 API.
+# The Vercel frontend talks to this service via VITE_API_URL.
+#
+# Measured footprint: ~470 MB resident once MobileNetV2 and the two pickled
+# scikit-learn models are loaded, before serving a single request. A 512 MB
+# instance (Render's free and starter plans) will OOM — `standard` (2 GB) is the
+# smallest plan that holds. Cold start is ~60 s, so keep the service warm rather
+# than letting it scale to zero.
+services:
+  - type: web
+    name: krishi360-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: standard
+    region: singapore
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Comma-separated frontend origins, e.g. https://krishi360.vercel.app
+      - key: KRISHI_CORS_ORIGINS
+        sync: false
+      # Optional: enables the Gemini-backed KrishiMitra advisor. Without it the
+      # advisor falls back to its rule-based responses.
+      - key: GEMINI_API_KEY
+        sync: false

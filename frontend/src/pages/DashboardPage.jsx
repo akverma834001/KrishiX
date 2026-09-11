@@ -1,256 +1,484 @@
 import React from 'react';
 import {
-  Sprout, Activity, BarChart3, MessageSquareText, ArrowRight
+  Sprout,
+  Activity,
+  BarChart3,
+  MessageSquareText,
+  TrendingUp,
+  ArrowRight,
+  AlertTriangle,
+  Droplet,
+  Thermometer,
+  Wind,
 } from 'lucide-react';
 import { useFarm } from '../context/FarmContext';
-import { SheetHeader, SheetBody, Panel, SectionRule } from '../components/Sheet';
+import { SheetHeader, SheetBody, Panel, Row, Chip, Unavailable } from '../components/Sheet';
+import Bloom from '../components/Bloom';
+import Glassine from '../components/Glassine';
 
 /* ─────────────────────────────────────────────────────────────────
-   THE REGISTER · the parcel's own sheet. Everything the instruments
-   have determined about this field so far, in one ruled surface.
+   THE REGISTER · the parcel's own sheet. Left: what was measured
+ and what crossed a threshold. Right: the parcel, the conditions,
+ and the instruments you can reach from here.
    ───────────────────────────────────────────────────────────────── */
 
-const SHORTCUTS = [
-  { route: 'crop-recommendation', no: '02', icon: Sprout, label: 'Analyze soil', note: 'Crop suitability recommendations' },
-  { route: 'crop-health', no: '03', icon: Activity, label: 'Scan crop leaf', note: 'Instant disease diagnostics' },
-  { route: 'production', no: '04', icon: BarChart3, label: 'View production', note: '246K+ Indian crop records' },
-  { route: 'advisor', no: '06', icon: MessageSquareText, label: 'Ask KrishiMitra', note: 'Conversational AI guidance' },
-];
+const SEVERITY = {
+  urgent: { label: 'Urgent', color: 'var(--stamp)' },
+  advisory: { label: 'Advisory', color: 'var(--specimen)' },
+  routine: { label: 'Routine', color: 'var(--ink-faint)' },
+};
 
-/** One reading on the parcel's ruled overview. */
-function Field({ label, value, note, tone = 'var(--ink)' }) {
-  return (
-    <div className="p-4 sm:p-5" style={{ background: 'var(--sheet-sunk)' }}>
-      <p className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
-        {label}
-      </p>
-      <p
-        className="accession m-0 mt-2.5 truncate text-[1.375rem] leading-none"
-        style={{ color: tone }}
-      >
-        {value}
-      </p>
-      <p className="label-typed-sm mt-2.5 mb-0" style={{ color: 'var(--ink-faint)' }}>
-        {note}
-      </p>
-    </div>
-  );
-}
-
-/** An entry in the intelligence feed: a determination and its source. */
-function FeedEntry({ stamp, headline, body, action, onAction }) {
-  return (
-    <div
-      className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b py-5 first:pt-0 last:border-b-0 last:pb-0"
-      style={{ borderColor: 'var(--rule)' }}
-    >
-      <div className="min-w-0 flex-1">
-        <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
-          {stamp}
-        </p>
-        <p
-          className="determination-xs m-0 mt-2.5"
-          style={{ color: 'var(--ink)', fontSize: '1.0625rem' }}
-        >
-          {headline}
-        </p>
-        <p
-          className="mt-2 mb-0 text-[0.875rem] leading-[1.6]"
-          style={{ color: 'var(--ink-soft)' }}
-        >
-          {body}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onAction}
-        className="label-typed shrink-0 cursor-pointer bg-transparent p-0"
-        style={{ border: 0, color: 'var(--determ)' }}
-      >
-        {action} →
-      </button>
-    </div>
-  );
+/** The soil card's bands, read as the ICAR ranges for each nutrient. */
+function band(key, value) {
+  const v = Number(value);
+  switch (key) {
+    case 'n':
+      return v < 50
+        ? ['low', 'var(--stamp)']
+        : v > 120
+          ? ['high', 'var(--specimen)']
+          : ['ok', 'var(--determ)'];
+    case 'p':
+      return v < 25
+        ? ['low', 'var(--stamp)']
+        : v > 100
+          ? ['high', 'var(--specimen)']
+          : ['ok', 'var(--determ)'];
+    case 'k':
+      return v < 25
+        ? ['low', 'var(--stamp)']
+        : v > 150
+          ? ['high', 'var(--specimen)']
+          : ['ok', 'var(--determ)'];
+    case 'ph':
+      return v < 6.0
+        ? ['acidic', 'var(--stamp)']
+        : v > 7.8
+          ? ['alkaline', 'var(--stamp)']
+          : ['ok', 'var(--determ)'];
+    default:
+      return ['ok', 'var(--determ)'];
+  }
 }
 
 export default function DashboardPage({ onNavigate }) {
   const { farmInfo, soilParams, latestRecommendation, latestHealth, latestYield } = useFarm();
 
-  const prompts = [
-    'What is the ideal NPK for Rice?',
-    'How to treat early blight on potato?',
-    'What is wheat yield in Punjab?',
+  if (!farmInfo) {
+    return (
+      <div className="relative z-0 w-full">
+        <Bloom sheet="dashboard" />
+        <Glassine sheet="dashboard" />
+        <SheetHeader
+          accession="Parcel register"
+          title="Good to see you."
+          summary="The register could not be read for this visit."
+        />
+        <SheetBody>
+          <Unavailable
+            what="The dashboard"
+            why="The active farm context is empty."
+            fix="Open any engine sheet to register a parcel."
+          />
+        </SheetBody>
+      </div>
+    );
+  }
+
+  /* ── The soil card, entered as a ruled register ─────────────── */
+  const soilRows = [
+    { key: 'n', parcel: 'Nitrogen', symbol: 'N', value: soilParams.n, unit: 'kg/ha' },
+    { key: 'p', parcel: 'Phosphorus', symbol: 'P', value: soilParams.p, unit: 'kg/ha' },
+    { key: 'k', parcel: 'Potassium', symbol: 'K', value: soilParams.k, unit: 'kg/ha' },
+    { key: 'ph', parcel: 'Soil reaction', symbol: 'pH', value: soilParams.ph, unit: '—' },
   ];
 
+  /* ── What crossed a threshold this week ─────────────────────── */
+  const diseased = latestHealth && latestHealth.is_healthy === false;
+  const advisories = [
+    diseased && {
+      id: 'leaf',
+      severity: 'urgent',
+      source: 'Leaf determination',
+      window: 'This week',
+      title: `${latestHealth.condition} determined on ${latestHealth.crop}`,
+      body: `The vision engine named this condition at ${latestHealth.confidence}% confidence from the mounted leaf photograph. It has not been confirmed in a laboratory.`,
+      action:
+        'Open the crop health sheet and work through the cultural steps before considering any spray.',
+      evidence: ['MobileNetV2', 'PlantVillage · 38 classes'],
+      route: 'crop-health',
+    },
+    {
+      id: 'soil',
+      severity: 'advisory',
+      source: 'Soil determination',
+      window: 'Before sowing',
+      title: `${latestRecommendation?.recommended_crop || 'Rice (Paddy)'} recommended for this parcel`,
+      body: `Ranked first of 22 crops at ${latestRecommendation?.confidence || 94}% confidence against the macronutrient balance recorded for ${farmInfo.district}.`,
+      action:
+        'Confirm the reading against a soil laboratory test before committing the season.',
+      evidence: ['Random Forest · 100 trees', 'Crop Recommendation Dataset'],
+      route: 'crop-recommendation',
+    },
+    {
+      id: 'yield',
+      severity: 'routine',
+      source: 'Regional yield',
+      window: 'This season',
+      title: `Estimated yield ${latestYield?.estimated_yield_tonnes_per_ha || 4.12} t/ha`,
+      body:
+        latestYield?.trend ||
+        '+7.0% above the regional multi-decade average for this district and crop.',
+      action: 'Set this against your own last harvest before treating it as a target.',
+      evidence: ['Random Forest Regressor · R² 0.898', '246,091 survey records'],
+      route: 'yield',
+    },
+  ].filter(Boolean);
+
+  const urgent = advisories.find((a) => a.severity === 'urgent');
+
   return (
-    <div className="w-full">
+    <div className="relative z-0 w-full">
+      <Bloom sheet="dashboard" />
+      <Glassine sheet="dashboard" />
       <SheetHeader
-        accession={`Parcel register · ${farmInfo.district}, ${farmInfo.state}`}
-        title="Agricultural command centre"
-        summary={`Everything the instruments have determined about this field so far. Active parcel: ${farmInfo.district}, ${farmInfo.state} — ${farmInfo.area} hectares under ${farmInfo.currentCrop || 'Rice'}.`}
-        stamp={`${farmInfo.area} ha`}
-        actions={
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate('farm-analysis')}
-              className="btn btn-ink btn-sm"
-            >
-              Run complete analysis
-              <ArrowRight width={14} height={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('advisor')}
-              className="btn btn-outline btn-sm"
-            >
-              Ask KrishiMitra
-            </button>
-          </div>
-        }
+        accession={`KX-PARCEL · ${farmInfo.district}, ${farmInfo.state}`}
+        title="Good to see you."
+        summary={`One parcel on the register, ${farmInfo.area} ha in total, under ${farmInfo.currentCrop || 'Rice'}. ${
+          diseased
+            ? 'One determination crossed a threshold this week.'
+            : 'Nothing crossed a threshold this week.'
+        }`}
       />
 
       <SheetBody>
-        {/* ── The index, as shortcuts ──────────────────────────── */}
-        <SectionRule title="Register index" note="Four instruments" className="lay" />
-
-        <div className="mt-6 grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: 'var(--rule)' }}>
-          {SHORTCUTS.map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <button
-                key={s.route}
-                type="button"
-                onClick={() => onNavigate(s.route)}
-                className={`lay lay-${i + 1} group cursor-pointer p-5 text-left transition-colors duration-200`}
-                style={{ border: 0, background: 'var(--sheet-raised)' }}
-              >
-                <span className="flex items-center justify-between">
-                  <Icon width={22} height={22} style={{ color: 'var(--specimen)' }} />
-                  <span
-                    className="accession text-[0.6875rem]"
-                    style={{ color: 'var(--rule-strong)' }}
-                  >
-                    {s.no}
-                  </span>
-                </span>
-                <span
-                  className="label-typed mt-5 block transition-transform duration-300 group-hover:translate-x-0.5"
-                  style={{ color: 'var(--ink)' }}
+        {/* ══ The decision that cannot wait ═════════════════════ */}
+        {urgent ? (
+          <section
+            className="mb-8 border p-5 sm:p-6"
+            style={{
+              borderColor: 'var(--stamp)',
+              background: 'color-mix(in oklab, var(--stamp) 5%, transparent)',
+            }}
+            aria-labelledby="urgent"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+              <div className="min-w-0">
+                <p
+                  className="label-typed-sm mb-2 flex items-center gap-2"
+                  style={{ color: 'var(--stamp)' }}
                 >
-                  {s.label}
-                </span>
-                <span
-                  className="mt-2 block text-[0.8125rem] leading-[1.5]"
+                  <AlertTriangle width={14} height={14} />
+                  {urgent.window}
+                </p>
+                <h2
+                  id="urgent"
+                  className="determination-xs m-0"
+                  style={{ color: 'var(--ink)', maxWidth: '34ch' }}
+                >
+                  {urgent.title}
+                </h2>
+                <p
+                  className="mt-3 mb-0 text-[0.9375rem] leading-[1.65]"
+                  style={{ color: 'var(--ink-soft)', maxWidth: '68ch' }}
+                >
+                  {urgent.body}
+                </p>
+                <p
+                  className="mt-4 mb-0 border-t pt-3 text-[0.9375rem] leading-[1.55] font-semibold"
+                  style={{
+                    color: 'var(--ink)',
+                    borderColor: 'color-mix(in oklab, var(--stamp) 30%, transparent)',
+                    maxWidth: '60ch',
+                  }}
+                >
+                  {urgent.action}
+                </p>
+                <p
+                  className="mt-3 mb-0 text-[0.75rem] leading-[1.55]"
                   style={{ color: 'var(--ink-faint)' }}
                 >
-                  {s.note}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── The parcel's readings and its feed ───────────────── */}
-        <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          <div className="flex flex-col gap-8 lg:col-span-8">
-            <Panel
-              title="Active farm health & agronomic overview"
-              note={`${farmInfo.district} · ${farmInfo.state}`}
-              className="lay"
-              bodyClassName="p-px"
-            >
-              <div className="grid grid-cols-2 gap-px sm:grid-cols-4" style={{ background: 'var(--rule)' }}>
-                <Field
-                  label="Farm scale"
-                  value={`${farmInfo.area} ha`}
-                  note="Cultivated area"
-                />
-                <Field
-                  label="Current crop"
-                  value={farmInfo.currentCrop || 'Rice'}
-                  note="Active sowing"
-                  tone="var(--determ)"
-                />
-                <Field
-                  label="Soil health"
-                  value={`pH ${soilParams.ph}`}
-                  note={`NPK ${soilParams.n}-${soilParams.p}-${soilParams.k}`}
-                />
-                <Field
-                  label="Leaf pathology"
-                  value={latestHealth?.is_healthy ? 'Normal' : (latestHealth?.condition || 'No alert')}
-                  note={latestHealth ? `${latestHealth.confidence}% conf.` : 'Awaiting scan'}
-                  tone={latestHealth && !latestHealth.is_healthy ? 'var(--stamp)' : 'var(--ink)'}
-                />
+                  Read from: {urgent.evidence.join(' · ')}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onNavigate(urgent.route)}
+                className="btn btn-ink shrink-0"
+              >
+                Open the sheet
+                <ArrowRight width={15} height={15} />
+              </button>
+            </div>
+          </section>
+        ) : null}
+
+        <div className="grid gap-6 xl:grid-cols-12">
+          {/* ══ What was measured, and what it means ════════════ */}
+          <div className="flex flex-col gap-6 xl:col-span-8">
+            <Panel title="Soil card" note={`${farmInfo.district} · 7 parameters`}>
+              <div className="overflow-x-auto">
+                <table className="register min-w-[34rem]">
+                  <caption className="sr-only">
+                    Current soil chemistry readings for this parcel
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Parameter</th>
+                      <th scope="col">Symbol</th>
+                      <th scope="col" className="text-right">
+                        Reading
+                      </th>
+                      <th scope="col">Band</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {soilRows.map((r) => {
+                      const [word, tone] = band(r.key, r.value);
+                      return (
+                        <tr key={r.key}>
+                          <th
+                            scope="row"
+                            style={{
+                              padding: '0.75rem',
+                              borderBottom: '1px solid var(--rule)',
+                              textTransform: 'none',
+                              letterSpacing: 0,
+                              fontSize: '0.875rem',
+                              fontFamily: 'var(--font-geist-sans)',
+                              fontWeight: 600,
+                              color: 'var(--ink)',
+                            }}
+                          >
+                            {r.parcel}
+                            <span
+                              className="label-typed-sm mt-1 block"
+                              style={{ color: 'var(--ink-faint)' }}
+                            >
+                              {r.unit}
+                            </span>
+                          </th>
+                          <td className="accession">{r.symbol}</td>
+                          <td className="accession text-right" style={{ color: 'var(--ink)' }}>
+                            {r.value}
+                          </td>
+                          <td>
+                            <Chip tone={tone}>{word}</Chip>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p
+                className="mt-4 mb-0 border-t pt-3 text-[0.75rem] leading-[1.55]"
+                style={{ color: 'var(--ink-faint)', borderColor: 'var(--rule)' }}
+              >
+                Bands are read against the ICAR ranges for Indian soils. A reading entered by
+                hand carries the same weight as one from a laboratory card — confirm it before
+                the season is committed.
+              </p>
             </Panel>
 
-            <Panel title="AI intelligence feed" note="Latest determinations" className="lay lay-1">
-              <FeedEntry
-                stamp="Soil recommendation"
-                headline={`${latestRecommendation?.recommended_crop || 'Rice (Paddy)'} recommended · ${latestRecommendation?.confidence || 94}% confidence`}
-                body={`Optimal macronutrient balance for ${farmInfo.district}, read from the current soil card.`}
-                action="View details"
-                onAction={() => onNavigate('crop-recommendation')}
-              />
-              <FeedEntry
-                stamp="Regional yield outlook"
-                headline={`Estimated yield ${latestYield?.estimated_yield_tonnes_per_ha || 4.12} t/ha`}
-                body={latestYield?.trend || '+7.0% above the regional multi-decade average.'}
-                action="View yield model"
-                onAction={() => onNavigate('yield')}
-              />
+            <Panel title="Advisories" note={`${advisories.length} open`}>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {advisories.map((a) => {
+                  const sev = SEVERITY[a.severity] ?? SEVERITY.routine;
+                  return (
+                    <li
+                      key={a.id}
+                      className="border-b py-5 first:pt-0 last:border-b-0 last:pb-0"
+                      style={{ borderColor: 'var(--rule)' }}
+                    >
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <span
+                          className="label-typed-sm border px-1.5 py-0.5"
+                          style={{
+                            color: sev.color,
+                            borderColor: `color-mix(in oklab, ${sev.color} 40%, transparent)`,
+                          }}
+                        >
+                          {sev.label}
+                        </span>
+                        <span className="label-typed-sm" style={{ color: 'var(--ink)' }}>
+                          {a.source}
+                        </span>
+                        <span className="label-typed-sm" style={{ color: 'var(--ink-faint)' }}>
+                          {a.window}
+                        </span>
+                      </div>
+                      <h3
+                        className="mt-2.5 mb-0 text-[1.0625rem] leading-[1.35] font-semibold"
+                        style={{ color: 'var(--ink)', fontFamily: 'var(--font-raleway)' }}
+                      >
+                        {a.title}
+                      </h3>
+                      <p
+                        className="mt-2 mb-0 text-[0.875rem] leading-[1.65]"
+                        style={{ color: 'var(--ink-soft)', maxWidth: '72ch' }}
+                      >
+                        {a.body}
+                      </p>
+                      <p
+                        className="mt-3 mb-0 flex gap-2.5 text-[0.875rem] leading-[1.55]"
+                        style={{ color: 'var(--ink)' }}
+                      >
+                        <span
+                          className="label-typed-sm shrink-0 pt-0.5"
+                          style={{ color: 'var(--specimen)' }}
+                        >
+                          Do
+                        </span>
+                        <span style={{ maxWidth: '62ch' }}>{a.action}</span>
+                      </p>
+                      <p
+                        className="mt-2.5 mb-0 text-[0.75rem] leading-[1.5]"
+                        style={{ color: 'var(--ink-faint)' }}
+                      >
+                        Read from: {a.evidence.join(' · ')}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
             </Panel>
           </div>
 
-          {/* ── The advisor's slip ─────────────────────────────── */}
-          <div className="lg:col-span-4">
-            <Panel title="Ask KrishiMitra" note="Instant advisory" className="lay lay-2">
-              <p
-                className="mt-0 mb-0 text-[0.875rem] leading-[1.65]"
-                style={{ color: 'var(--ink-soft)' }}
-              >
-                Need guidance on crop rotation, disease symptoms, or fertilizer split
-                dosages for {farmInfo.district}?
-              </p>
-
-              <div className="mt-6">
-                <SectionRule title="Suggested queries" note="03" />
-                <div className="mt-1">
-                  {prompts.map((q, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => onNavigate('advisor')}
-                      className="flex w-full cursor-pointer items-baseline gap-3 border-b bg-transparent py-3 text-left last:border-b-0"
-                      style={{ borderColor: 'var(--rule)' }}
-                    >
-                      <span
-                        className="label-typed-sm shrink-0"
-                        style={{ color: 'var(--rule-strong)' }}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className="min-w-0 flex-1 text-[0.8125rem] leading-[1.5]"
-                        style={{ color: 'var(--ink-soft)' }}
-                      >
-                        {q}
-                      </span>
-                    </button>
-                  ))}
+          {/* ══ The parcel, the conditions, the instruments ═════ */}
+          <div className="flex flex-col gap-6 xl:col-span-4">
+            <Panel title="Parcel" note={`${farmInfo.state}`}>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="label-typed-sm mb-1.5" style={{ color: 'var(--ink-faint)' }}>
+                    Holding · {farmInfo.district}
+                  </p>
+                  <p
+                    className="reading m-0"
+                    style={{ fontSize: '2.25rem', color: 'var(--ink)', fontWeight: 600 }}
+                  >
+                    {farmInfo.area}
+                    <span style={{ fontSize: '0.4em', color: 'var(--ink-faint)' }}>ha</span>
+                  </p>
+                  <p className="label-typed-sm mt-1" style={{ color: 'var(--ink-faint)' }}>
+                    Under {farmInfo.currentCrop || 'Rice'}
+                  </p>
                 </div>
+                <Sprout
+                  width={40}
+                  height={40}
+                  strokeWidth={1.1}
+                  style={{ color: 'var(--specimen)' }}
+                />
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('advisor')}
-                className="btn btn-ink btn-sm mt-6 w-full"
+              <dl className="m-0 mt-5 border-t pt-1" style={{ borderColor: 'var(--rule)' }}>
+                <Row
+                  label="Temperature"
+                  value={
+                    <span className="flex items-center justify-end gap-1.5">
+                      <Thermometer width={13} height={13} style={{ color: 'var(--stamp)' }} />
+                      {soilParams.temperature} °C
+                    </span>
+                  }
+                  mono
+                />
+                <Row
+                  label="Humidity"
+                  value={
+                    <span className="flex items-center justify-end gap-1.5">
+                      <Wind width={13} height={13} style={{ color: 'var(--ink-faint)' }} />
+                      {soilParams.humidity}%
+                    </span>
+                  }
+                  mono
+                />
+                <Row
+                  label="Rainfall"
+                  value={
+                    <span className="flex items-center justify-end gap-1.5">
+                      <Droplet width={13} height={13} style={{ color: 'var(--determ)' }} />
+                      {soilParams.rainfall} mm
+                    </span>
+                  }
+                  mono
+                />
+              </dl>
+            </Panel>
+
+            <Panel title="Latest determinations" note="Across three engines">
+              <dl className="m-0">
+                <Row
+                  label="Crop"
+                  value={
+                    <span className="flex items-center justify-end gap-2">
+                      <span className="accession">
+                        {latestRecommendation?.recommended_crop || 'Rice (Paddy)'}
+                      </span>
+                      <span className="label-typed-sm" style={{ color: 'var(--determ)' }}>
+                        {latestRecommendation?.confidence || 94}%
+                      </span>
+                    </span>
+                  }
+                />
+                <Row
+                  label="Leaf"
+                  value={
+                    latestHealth ? (
+                      <span className="flex items-center justify-end gap-2">
+                        <span className="accession">{latestHealth.condition}</span>
+                        <span
+                          className="label-typed-sm"
+                          style={{
+                            color: latestHealth.is_healthy ? 'var(--specimen)' : 'var(--stamp)',
+                          }}
+                        >
+                          {latestHealth.is_healthy ? 'ok' : 'flagged'}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="label-typed-sm" style={{ color: 'var(--ink-faint)' }}>
+                        no scan
+                      </span>
+                    )
+                  }
+                />
+                <Row
+                  label="Yield"
+                  value={`${latestYield?.estimated_yield_tonnes_per_ha || 4.12} t/ha`}
+                  mono
+                />
+              </dl>
+              <p
+                className="mt-4 mb-0 border-t pt-3 text-[0.75rem] leading-[1.55]"
+                style={{ color: 'var(--ink-faint)', borderColor: 'var(--rule)' }}
               >
-                Open KrishiMitra chat
-                <ArrowRight width={14} height={14} />
-              </button>
+                A determination held here is the last one each engine returned this session — it
+                is not re-read until you run the engine again.
+              </p>
+            </Panel>
+
+            <Panel title="Quick actions">
+              <div className="flex flex-col gap-2.5">
+                {[
+                  ['farm-analysis', BarChart3, 'Run complete farm analysis'],
+                  ['crop-recommendation', Sprout, 'Analyse the soil'],
+                  ['crop-health', Activity, 'Determine a leaf'],
+                  ['production', TrendingUp, 'Read the district history'],
+                  ['advisor', MessageSquareText, 'Ask KrishiMitra'],
+                ].map(([route, Icon, label]) => (
+                  <button
+                    key={route}
+                    type="button"
+                    onClick={() => onNavigate(route)}
+                    className="btn btn-sheet w-full justify-start!"
+                  >
+                    <Icon width={17} height={17} style={{ color: 'var(--specimen)' }} />
+                    {label}
+                    <ArrowRight width={14} height={14} className="ml-auto" />
+                  </button>
+                ))}
+              </div>
             </Panel>
           </div>
         </div>

@@ -1,0 +1,16 @@
+# Vercel only builds the Vite frontend. Everything below is either backend-only
+# or a large binary asset that would slow the upload with no effect on the build.
+backend/
+data/
+*.bat
+*.bat.bak
+
+frontend/.impeccable/
+frontend/dist/
+frontend/README.md
+README.md
+DEPLOYMENT.md
+
+__pycache__/
+*.py[cod]
+.venv/
