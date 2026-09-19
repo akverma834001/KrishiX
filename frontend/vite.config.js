@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
       tailwindcss()
     ],
     server: {
-      port: 5173,
+      port: 3000,
+      host: true,
       // Only used in `npm run dev`. In production the frontend talks to the
       // backend origin directly via VITE_API_URL (see src/services/api.js).
       // Sample leaf images are served from public/samples, so they need no proxy.
