@@ -208,7 +208,7 @@ export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
       {/* ── The index, pulled out of the cabinet ────────────────── */}
       {mobileMenuOpen && (
         <div
-          className="border-t lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t lg:hidden"
           style={{ borderColor: 'var(--rule)', background: 'var(--sheet-raised)' }}
         >
           <nav className="shell flex flex-col py-1" aria-label="Register index">
@@ -220,7 +220,7 @@ export default function Navbar({ activeRoute, onNavigate, onOpenDemo }) {
                   type="button"
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className="flex cursor-pointer items-center gap-3 border-b bg-transparent py-3.5 text-left last:border-b-0"
+                  className="flex min-h-[44px] cursor-pointer items-center gap-3 border-b bg-transparent py-3.5 text-left last:border-b-0"
                   style={{
                     borderColor: 'var(--rule)',
                     color: isActive ? 'var(--ink)' : 'var(--ink-soft)',

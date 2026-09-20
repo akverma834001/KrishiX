@@ -208,7 +208,7 @@ export default function AdvisorPage({ onNavigate }) {
 
           {/* ══ The correspondence ═══════════════════════════════ */}
           <div className="lg:col-span-8">
-            <section className="mount flex h-[650px] flex-col overflow-hidden">
+            <section className="mount flex h-[520px] flex-col overflow-hidden sm:h-[600px] lg:h-[650px]">
               <div className="mount-head">
                 <h2 className="label-typed m-0" style={{ color: 'var(--ink)' }}>
                   Correspondence
@@ -219,13 +219,13 @@ export default function AdvisorPage({ onNavigate }) {
               </div>
 
               {/* ── The entries ─────────────────────────────── */}
-              <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-6">
+              <div className="flex-1 overflow-y-auto px-3.5 py-5 sm:px-6 sm:py-6">
                 {chatHistory.map((item, idx) => (
                   <div key={idx} className="mb-6 last:mb-0">
                     {item.sender === 'user' ? (
                       <div className="flex justify-end">
                         <div
-                          className="max-w-[80%] px-4 py-3"
+                          className="max-w-[90%] px-3.5 py-3 sm:max-w-[80%] sm:px-4"
                           style={{ background: 'var(--field)', color: 'var(--on-ink)' }}
                         >
                           <p
@@ -249,7 +249,7 @@ export default function AdvisorPage({ onNavigate }) {
                           className="mt-0.5 shrink-0"
                           style={{ color: 'var(--specimen)' }}
                         />
-                        <div className="min-w-0 max-w-[85%]">
+                        <div className="min-w-0 max-w-[92%] sm:max-w-[85%]">
                           <p
                             className="label-typed-sm m-0 mb-2"
                             style={{ color: 'var(--stamp)' }}
@@ -343,7 +343,7 @@ export default function AdvisorPage({ onNavigate }) {
 
               {/* ── The writing line ────────────────────────── */}
               <div
-                className="flex items-end gap-3 border-t px-5 py-4 sm:px-6"
+                className="flex items-end gap-2 border-t px-3.5 py-3 sm:gap-3 sm:px-6 sm:py-4"
                 style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-raised)' }}
               >
                 <input

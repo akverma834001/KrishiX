@@ -169,7 +169,7 @@ export default function Footer({ onNavigate }) {
             &copy; {new Date().getFullYear()} Krishi360 · Machine learning on open agricultural
             datasets
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             {[
               ['about', 'About'],
               ['ai-models', 'Models'],

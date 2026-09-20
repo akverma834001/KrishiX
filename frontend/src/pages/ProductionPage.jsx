@@ -36,13 +36,14 @@ import Glassine from '../components/Glassine';
 
 /** A filter on the register: a labelled select cut into the board. */
 function Selector({ label, value, options, onChange }) {
+  const opts = Array.isArray(options) ? options : [];
   return (
     <label className="block">
       <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
         {label}
       </span>
       <select className="field-box" value={value} onChange={onChange}>
-        {options.map((o) => (
+        {opts.map((o) => (
           <option key={o} value={o}>
             {o}
           </option>
@@ -226,7 +227,7 @@ export default function ProductionPage({ onNavigate }) {
               options={seasons}
               onChange={(e) => setFilters((prev) => ({ ...prev, season: e.target.value }))}
             />
-            <div className="flex items-end">
+            <div className="col-span-2 flex items-end sm:col-span-1">
               <button
                 type="button"
                 onClick={loadAnalytics}
@@ -298,7 +299,7 @@ export default function ProductionPage({ onNavigate }) {
           <div className="mt-8 flex flex-col gap-6">
             <div className="grid gap-6 lg:grid-cols-2">
               <Plate no="01" title="Production trend" note="Tonnes vs year">
-                <div className="h-64 w-full">
+                <div className="h-64 w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={analytics.production_trend}>
                       <CartesianGrid strokeDasharray="2 4" vertical={false} />
@@ -329,7 +330,7 @@ export default function ProductionPage({ onNavigate }) {
               </Plate>
 
               <Plate no="03" title="Historical yield" note="Tonnes / hectare">
-                <div className="h-64 w-full">
+                <div className="h-64 w-full min-w-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={analytics.yield_trend}>
                       <CartesianGrid strokeDasharray="2 4" vertical={false} />
@@ -356,7 +357,7 @@ export default function ProductionPage({ onNavigate }) {
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <Plate no="04" title="Top crops by production" note="Ranked · top 10">
-                  <div className="h-72 w-full">
+                  <div className="h-72 w-full min-w-0">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         layout="vertical"
@@ -383,7 +384,7 @@ export default function ProductionPage({ onNavigate }) {
                   title="Seasonal share"
                   note="Kharif · Rabi · Summer · Whole year"
                 >
-                  <div className="flex h-72 w-full items-center justify-center">
+                  <div className="flex h-72 w-full min-w-0 items-center justify-center">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -418,7 +419,7 @@ export default function ProductionPage({ onNavigate }) {
             </div>
 
             <Plate no="02" title="Area against production" note="Correlation · scatter">
-              <div className="h-64 w-full">
+              <div className="h-64 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <ScatterChart margin={{ top: 20, right: 20, bottom: 10, left: 10 }}>
                     <CartesianGrid strokeDasharray="2 4" />

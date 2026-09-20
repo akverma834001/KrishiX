@@ -121,7 +121,7 @@ export default function AboutPage({ onNavigate }) {
         {/* ── The three pillars ────────────────────────────────── */}
         <SectionRule title="What the register commits to" note="Three pillars" />
 
-        <div className="mt-8 grid gap-px lg:grid-cols-3" style={{ background: 'var(--rule)' }}>
+        <div className="mt-8 grid gap-px sm:grid-cols-2 lg:grid-cols-3" style={{ background: 'var(--rule)' }}>
           {PILLARS.map((p, i) => {
             const Icon = p.icon;
             return (

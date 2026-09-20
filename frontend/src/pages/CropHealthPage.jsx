@@ -177,7 +177,7 @@ export default function CropHealthPage({ onNavigate }) {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleDrop}
                   onClick={() => fileInputRef.current?.click()}
-                  className="grain-sunk cursor-pointer p-10 text-center transition-colors duration-200"
+                  className="grain-sunk cursor-pointer p-6 text-center transition-colors duration-200 sm:p-10"
                   style={{
                     border: '1px dashed var(--rule-strong)',
                     background: 'var(--sheet-sunk)',
@@ -311,7 +311,7 @@ export default function CropHealthPage({ onNavigate }) {
           <div className="flex flex-col gap-6 lg:col-span-7">
             {!result && !loading && (
               <div
-                className="grain-sunk border p-10 text-center sm:p-14"
+                className="grain-sunk border p-6 text-center sm:p-14"
                 style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
               >
                 <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
@@ -331,7 +331,7 @@ export default function CropHealthPage({ onNavigate }) {
             )}
 
             {loading && (
-              <div className="mount p-10 text-center sm:p-14" role="status" aria-live="polite">
+              <div className="mount p-6 text-center sm:p-14" role="status" aria-live="polite">
                 <p className="label-typed-sm m-0" style={{ color: 'var(--determ)' }}>
                   Reading under the lens
                 </p>

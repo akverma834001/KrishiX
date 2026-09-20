@@ -56,7 +56,7 @@ export function SheetMark({ size = 28, ...props }) {
 export function SheetHeader({ accession, title, summary, stamp, actions, children }) {
   return (
     <header
-      className="border-b px-6 py-7 sm:px-10 lg:px-16 lg:py-9 xl:px-20 2xl:px-24"
+      className="border-b px-4 py-6 sm:px-10 sm:py-7 lg:px-16 lg:py-9 xl:px-20 2xl:px-24"
       style={{ borderColor: 'var(--rule-strong)' }}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
@@ -88,14 +88,14 @@ export function SheetHeader({ accession, title, summary, stamp, actions, childre
 
 export function SheetBody({ children, className = '' }) {
   return (
-    <div className={`px-6 py-8 sm:px-10 lg:px-16 lg:py-10 xl:px-20 2xl:px-24 ${className}`}>
+    <div className={`px-4 py-6 sm:px-10 sm:py-8 lg:px-16 lg:py-10 xl:px-20 2xl:px-24 ${className}`}>
       {children}
     </div>
   );
 }
 
 /** A mounted panel: label paper laid on the board, with its ruled header. */
-export function Panel({ title, note, children, className = '', bodyClassName = 'p-5 sm:p-6' }) {
+export function Panel({ title, note, children, className = '', bodyClassName = 'p-4 sm:p-6' }) {
   return (
     <section className={`mount ${className}`}>
       {title ? (

@@ -134,9 +134,9 @@ function Determination({ text }) {
 }
 
 /** An annotation slip: one determination, laid over the ones before it. */
-function Slip({ no, engine, date, title, body, reading, onClick, style }) {
+function Slip({ no, engine, date, title, body, reading, onClick, style, className = '' }) {
   return (
-    <button type="button" onClick={onClick} className="slip" style={style}>
+    <button type="button" onClick={onClick} className={`slip ${className}`} style={style}>
       <span className="mb-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <span className="label-typed-sm" style={{ color: 'var(--stamp)' }}>
           {no}
@@ -224,7 +224,7 @@ export default function LandingPage({ onNavigate, onOpenDemo }) {
           <div className="mt-10 grid gap-x-12 gap-y-14 lg:mt-14 lg:grid-cols-12">
             {/* ── The determination line ─────────────────────────── */}
             <div className="lg:col-span-7">
-              <h1 id="s1" className="determination m-0" style={{ color: 'var(--ink)' }}>
+              <h1 id="s1" className="determination m-0 break-words" style={{ color: 'var(--ink)' }}>
                 <Determination text={t('hero_title')} />
               </h1>
 
@@ -313,7 +313,7 @@ export default function LandingPage({ onNavigate, onOpenDemo }) {
                   reading="Healthy"
                   title="Foliar determination from one photograph"
                   onClick={() => onNavigate('crop-health')}
-                  style={{ marginLeft: '1.25rem' }}
+                  className="sm:ml-5"
                 />
                 <Slip
                   no="ANNOT. 01"
@@ -322,7 +322,7 @@ export default function LandingPage({ onNavigate, onOpenDemo }) {
                   reading="Rice · 94%"
                   title="Twenty-two crops ranked against one soil test"
                   onClick={() => onNavigate('crop-recommendation')}
-                  style={{ marginLeft: '2.5rem' }}
+                  className="sm:ml-10"
                 />
               </div>
 

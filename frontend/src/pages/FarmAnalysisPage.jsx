@@ -251,7 +251,7 @@ export default function FarmAnalysisPage({ onNavigate }) {
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloadingPdf}
-              className="btn btn-ink btn-sm"
+              className="btn btn-ink btn-sm w-full sm:w-auto"
             >
               <FileDown width={14} height={14} />
               {downloadingPdf ? 'Generating PDF…' : 'Generate farm report (PDF)'}
@@ -276,7 +276,7 @@ export default function FarmAnalysisPage({ onNavigate }) {
                 type="button"
                 onClick={() => setCurrentStep(s.num)}
                 aria-current={isCurrent ? 'step' : undefined}
-                className="cursor-pointer p-3 text-left transition-colors duration-200"
+                className="cursor-pointer p-2.5 sm:p-3 text-left transition-colors duration-200 min-h-[44px]"
                 style={{
                   border: 0,
                   background: isCurrent ? 'var(--field)' : 'var(--sheet-raised)',
@@ -399,7 +399,7 @@ export default function FarmAnalysisPage({ onNavigate }) {
               />
 
               <SectionRule title="Macronutrients" note="NPK · kg/ha" />
-              <div className="mt-4 grid grid-cols-3 gap-4">
+              <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
                 <Measure
                   label="Nitrogen"
                   range="kg/ha"

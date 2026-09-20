@@ -67,7 +67,7 @@ export default function DemoModal({ isOpen, onClose, onSelectDemo }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4"
       style={{ background: 'color-mix(in oklab, var(--field) 72%, transparent)' }}
       role="dialog"
       aria-modal="true"
@@ -75,11 +75,11 @@ export default function DemoModal({ isOpen, onClose, onSelectDemo }) {
       onClick={onClose}
     >
       <div
-        className="mount relative my-auto w-full max-w-3xl"
+        className="mount relative my-auto flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── The drawer label ──────────────────────────────────── */}
-        <div className="mount-head">
+        <div className="mount-head shrink-0">
           <h2 className="label-typed m-0" style={{ color: 'var(--ink)' }}>
             Prepared specimens
           </h2>
@@ -94,7 +94,7 @@ export default function DemoModal({ isOpen, onClose, onSelectDemo }) {
           </button>
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-7">
           <p className="label-typed-sm m-0 mb-2.5" style={{ color: 'var(--stamp)' }}>
             Four scenarios · verified presets
           </p>

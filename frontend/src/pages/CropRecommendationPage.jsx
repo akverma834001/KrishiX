@@ -256,7 +256,7 @@ export default function CropRecommendationPage({ onNavigate }) {
                 {/* ── Macronutrients ──────────────────────────── */}
                 <div className="mt-8">
                   <SectionRule title="Macronutrients" note="NPK · kg/ha" />
-                  <div className="mt-4 grid grid-cols-3 gap-3">
+                  <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
                     <Measure
                       label="Nitrogen"
                       range="0 – 140"

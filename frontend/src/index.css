@@ -54,7 +54,7 @@
 
   /* ── Module ── */
   --rail: 4.5rem;
-  --gutter: clamp(1.5rem, 5vw, 6rem);
+  --gutter: clamp(1rem, 4vw, 6rem);
   --measure: 68ch;
 
   /* ── Type stacks ── */
@@ -154,6 +154,7 @@
       'liga' 1,
       'cv05' 1;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
   }
@@ -716,6 +717,12 @@ textarea.field-box {
       color-mix(in oklab, var(--sheet) 82%, transparent) 60%,
       var(--sheet) 100%
     );
+  }
+}
+
+@media (max-width: 768px) {
+  .spline-stage .spline-canvas {
+    pointer-events: none;
   }
 }
 

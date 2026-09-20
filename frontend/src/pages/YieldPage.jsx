@@ -20,13 +20,14 @@ import Glassine from '../components/Glassine';
 const SEASONS = ['Kharif', 'Rabi', 'Whole Year', 'Summer', 'Winter', 'Autumn'];
 
 function Selector({ label, value, options, onChange }) {
+  const opts = Array.isArray(options) ? options : [];
   return (
     <label className="block">
       <span className="label-typed-sm mb-1.5 block" style={{ color: 'var(--ink-faint)' }}>
         {label}
       </span>
       <select className="field-box" value={value} onChange={onChange}>
-        {options.map((o) => (
+        {opts.map((o) => (
           <option key={o} value={o}>
             {o}
           </option>
@@ -249,7 +250,7 @@ export default function YieldPage({ onNavigate }) {
           <div className="flex flex-col gap-6 lg:col-span-7">
             {!result && !loading && (
               <div
-                className="grain-sunk border p-10 text-center sm:p-14"
+                className="grain-sunk border p-6 text-center sm:p-14"
                 style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
               >
                 <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
