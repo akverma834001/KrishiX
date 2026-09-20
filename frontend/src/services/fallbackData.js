@@ -169,13 +169,20 @@ export function getFallbackCropRecommendation(params = {}) {
 }
 
 export function getFallbackHealthAnalysis(sampleId = 'potato_early_blight') {
-  const isHealthy = String(sampleId).toLowerCase().includes('healthy');
+  const str = String(sampleId).toLowerCase();
+  const isHealthy = str.includes('healthy');
   
   if (isHealthy) {
+    let crop = 'Potato';
+    if (str.includes('corn') || str.includes('maize')) crop = 'Corn';
+    else if (str.includes('apple')) crop = 'Apple';
+    else if (str.includes('pepper')) crop = 'Bell Pepper';
+    else if (str.includes('tomato')) crop = 'Tomato';
+
     return {
       success: true,
-      crop: 'Potato',
-      condition: 'Potato Healthy',
+      crop: crop,
+      condition: `${crop} Healthy`,
       confidence: 96.8,
       threshold: 45.0,
       confident: true,
@@ -191,6 +198,81 @@ export function getFallbackHealthAnalysis(sampleId = 'potato_early_blight') {
         'Continue standard balanced nitrogen-potash fertilization schedule',
         'Maintain regular tensiometer-guided irrigation preventing drought stress',
         'Conduct weekly routine field scouting for early pest or fungal signs'
+      ],
+      model_info: 'MobileNetV2 (38 classes, 54,303 PlantVillage reference images)'
+    };
+  }
+
+  if (str.includes('rust') || str.includes('corn')) {
+    return {
+      success: true,
+      crop: 'Corn',
+      condition: 'Corn Common Rust',
+      confidence: 91.2,
+      threshold: 45.0,
+      confident: true,
+      is_healthy: false,
+      status: 'Foliar Pathology Detected',
+      pathogen: 'Fungus (Puccinia sorghi)',
+      symptoms: [
+        'Cinnamon-brown to brick-red powdery pustules (uredinia) on both leaf surfaces',
+        'Pustules rupture epidermal tissue, producing reddish-brown powdery fungal spores',
+        'Severe infection leads to leaf chlorosis, premature desiccation, and reduced grain fill'
+      ],
+      cultural_management: [
+        'Plant certified resistant hybrid maize varieties suited to your district',
+        'Maintain balanced nitrogen fertilization to avoid excessive vegetative susceptibility',
+        'Monitor canopy density and avoid excessive plant density to improve air circulation'
+      ],
+      model_info: 'MobileNetV2 (38 classes, 54,303 PlantVillage reference images)'
+    };
+  }
+
+  if (str.includes('apple') || str.includes('scab')) {
+    return {
+      success: true,
+      crop: 'Apple',
+      condition: 'Apple Scab',
+      confidence: 88.7,
+      threshold: 45.0,
+      confident: true,
+      is_healthy: false,
+      status: 'Foliar Pathology Detected',
+      pathogen: 'Fungus (Venturia inaequalis)',
+      symptoms: [
+        'Olive-green to velvety brown-black spots with feathered margins on upper leaf surface',
+        'Infected leaves become puckered, distorted, and may drop prematurely in mid-season',
+        'Lesions can spread to fruit causing corky, scabby lesions that crack during maturation'
+      ],
+      cultural_management: [
+        'Rake and destroy fallen autumn leaves to minimize overwintering pseudothecia inoculum',
+        'Prune trees annually during dormancy to enhance sunlight penetration and rapid drying',
+        'Apply protective bio-fungicide or copper spray at green tip stage if conditions are wet'
+      ],
+      model_info: 'MobileNetV2 (38 classes, 54,303 PlantVillage reference images)'
+    };
+  }
+
+  if (str.includes('pepper') || str.includes('bacterial')) {
+    return {
+      success: true,
+      crop: 'Bell Pepper',
+      condition: 'Bell Pepper Bacterial Spot',
+      confidence: 89.4,
+      threshold: 45.0,
+      confident: true,
+      is_healthy: false,
+      status: 'Foliar Pathology Detected',
+      pathogen: 'Bacterium (Xanthomonas campestris pv. vesicatoria)',
+      symptoms: [
+        'Small, circular water-soaked lesions that turn necrotic with a narrow chlorotic halo',
+        'Lesions coalesce on leaf margins under warm, rainy conditions causing ragged edges',
+        'Substantial defoliation exposing developing pepper fruit to sunscald injury'
+      ],
+      cultural_management: [
+        'Use certified pathogen-free seed and treat seeds with hot-water soaking before sowing',
+        'Avoid working in wet fields or handling foliage while dew remains on leaves',
+        'Implement drip irrigation rather than overhead sprinklers to prevent bacterial splash'
       ],
       model_info: 'MobileNetV2 (38 classes, 54,303 PlantVillage reference images)'
     };

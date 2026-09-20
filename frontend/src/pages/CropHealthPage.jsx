@@ -47,6 +47,26 @@ export default function CropHealthPage({ onNavigate }) {
     { id: 'corn_healthy', name: 'Corn (Healthy)', image: '/samples/corn_healthy.jpg' },
   ];
 
+  const runAnalysis = async (fileToAnalyze) => {
+    const file = fileToAnalyze || selectedFile;
+    if (!file) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const data = await analyzeCropHealth(file);
+      setResult(data);
+      if (data.confident) {
+        setLatestHealth(data);
+        setFarmInfo((prev) => ({ ...prev, currentCrop: data.crop }));
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to analyze leaf image');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleFileSelect = (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -58,6 +78,8 @@ export default function CropHealthPage({ onNavigate }) {
     setPreviewUrl(URL.createObjectURL(file));
     setResult(null);
     setError(null);
+    // Automatically trigger pathological analysis upon specimen mounting
+    runAnalysis(file);
   };
 
   const handleDrop = (e) => {
@@ -88,23 +110,8 @@ export default function CropHealthPage({ onNavigate }) {
     }
   };
 
-  const handleAnalyze = async () => {
-    if (!selectedFile) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const data = await analyzeCropHealth(selectedFile);
-      setResult(data);
-      if (data.confident) {
-        setLatestHealth(data);
-        setFarmInfo((prev) => ({ ...prev, currentCrop: data.crop }));
-      }
-    } catch (err) {
-      setError(err.message || 'Failed to analyze leaf image');
-    } finally {
-      setLoading(false);
-    }
+  const handleAnalyze = () => {
+    runAnalysis(selectedFile);
   };
 
   const clearImage = () => {
@@ -310,24 +317,52 @@ export default function CropHealthPage({ onNavigate }) {
           {/* ══ The determination ════════════════════════════════ */}
           <div className="flex flex-col gap-6 lg:col-span-7">
             {!result && !loading && (
-              <div
-                className="grain-sunk border p-6 text-center sm:p-14"
-                style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
-              >
-                <p className="label-typed-sm m-0" style={{ color: 'var(--stamp)' }}>
-                  Awaiting specimen
-                </p>
-                <h3 className="determination-xs mt-4 mb-0" style={{ color: 'var(--ink)' }}>
-                  Nothing is mounted on the sheet yet.
-                </h3>
-                <p
-                  className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
-                  style={{ color: 'var(--ink-soft)', maxWidth: '46ch' }}
+              selectedFile || previewUrl ? (
+                <div
+                  className="grain-sunk border p-6 text-center sm:p-14"
+                  style={{ borderColor: 'var(--determ)', background: 'var(--sheet-sunk)' }}
                 >
-                  Mount your own leaf photograph, or select one of the PlantVillage reference
-                  specimens above for an instant pathological determination.
-                </p>
-              </div>
+                  <p className="label-typed-sm m-0" style={{ color: 'var(--determ)' }}>
+                    Specimen mounted · Ready for determination
+                  </p>
+                  <h3 className="determination-xs mt-4 mb-0" style={{ color: 'var(--ink)' }}>
+                    Leaf photograph registered on sheet.
+                  </h3>
+                  <p
+                    className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
+                    style={{ color: 'var(--ink-soft)', maxWidth: '46ch' }}
+                  >
+                    Click the button below to run MobileNetV2 neural network classification across 38 plant pathology classes.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleAnalyze}
+                    className="btn btn-ink mt-6 inline-flex items-center gap-2"
+                  >
+                    Determine the specimen
+                    <ArrowRight width={15} height={15} />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  className="grain-sunk border p-6 text-center sm:p-14"
+                  style={{ borderColor: 'var(--rule-strong)', background: 'var(--sheet-sunk)' }}
+                >
+                  <p className="label-typed-sm m-0" style={{ color: 'var(--ink-faint)' }}>
+                    Awaiting specimen
+                  </p>
+                  <h3 className="determination-xs mt-4 mb-0" style={{ color: 'var(--ink)' }}>
+                    No leaf photograph mounted yet.
+                  </h3>
+                  <p
+                    className="mx-auto mt-4 mb-0 text-[0.875rem] leading-[1.65]"
+                    style={{ color: 'var(--ink-soft)', maxWidth: '46ch' }}
+                  >
+                    Mount your own leaf photograph, or select one of the PlantVillage reference
+                    specimens above for an instant pathological determination.
+                  </p>
+                </div>
+              )
             )}
 
             {loading && (
