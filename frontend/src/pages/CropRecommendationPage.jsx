@@ -91,8 +91,39 @@ export default function CropRecommendationPage({ onNavigate }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [activePreset, setActivePreset] = useState('rice');
+
+  const runRecommendation = async (customSoil) => {
+    setLoading(true);
+    setError(null);
+
+    const soil = customSoil || soilParams;
+    try {
+      const payload = {
+        n: soil.n,
+        p: soil.p,
+        k: soil.k,
+        temperature: soil.temperature,
+        humidity: soil.humidity,
+        ph: soil.ph,
+        rainfall: soil.rainfall,
+        state: farmInfo.state,
+        district: farmInfo.district,
+        farm_area: farmInfo.area,
+      };
+
+      const data = await recommendCrop(payload);
+      setResult(data);
+      setLatestRecommendation(data);
+    } catch (err) {
+      setError(err.message || 'Failed to generate crop recommendation');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInputChange = (field, value) => {
+    setActivePreset(null);
     setSoilParams((prev) => ({
       ...prev,
       [field]: parseFloat(value) || 0,
@@ -107,8 +138,10 @@ export default function CropRecommendationPage({ onNavigate }) {
   };
 
   const loadPreset = (cropType) => {
+    setActivePreset(cropType);
+    let newParams = null;
     if (cropType === 'rice') {
-      setSoilParams({
+      newParams = {
         n: 90,
         p: 42,
         k: 43,
@@ -116,9 +149,9 @@ export default function CropRecommendationPage({ onNavigate }) {
         humidity: 82.0,
         ph: 6.5,
         rainfall: 220.0,
-      });
+      };
     } else if (cropType === 'cotton') {
-      setSoilParams({
+      newParams = {
         n: 120,
         p: 40,
         k: 20,
@@ -126,9 +159,9 @@ export default function CropRecommendationPage({ onNavigate }) {
         humidity: 80.0,
         ph: 7.2,
         rainfall: 75.0,
-      });
+      };
     } else if (cropType === 'apple') {
-      setSoilParams({
+      newParams = {
         n: 25,
         p: 130,
         k: 200,
@@ -136,9 +169,9 @@ export default function CropRecommendationPage({ onNavigate }) {
         humidity: 92.0,
         ph: 6.0,
         rainfall: 110.0,
-      });
+      };
     } else if (cropType === 'chickpea') {
-      setSoilParams({
+      newParams = {
         n: 40,
         p: 68,
         k: 80,
@@ -146,37 +179,18 @@ export default function CropRecommendationPage({ onNavigate }) {
         humidity: 16.5,
         ph: 7.3,
         rainfall: 80.0,
-      });
+      };
+    }
+    if (newParams) {
+      setSoilParams(newParams);
+      // Immediately run determination with the selected preset values
+      runRecommendation(newParams);
     }
   };
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const payload = {
-        n: soilParams.n,
-        p: soilParams.p,
-        k: soilParams.k,
-        temperature: soilParams.temperature,
-        humidity: soilParams.humidity,
-        ph: soilParams.ph,
-        rainfall: soilParams.rainfall,
-        state: farmInfo.state,
-        district: farmInfo.district,
-        farm_area: farmInfo.area,
-      };
-
-      const data = await recommendCrop(payload);
-      setResult(data);
-      setLatestRecommendation(data);
-    } catch (err) {
-      setError(err.message || 'Failed to generate crop recommendation');
-    } finally {
-      setLoading(false);
-    }
+    await runRecommendation(soilParams);
   };
 
   return (
@@ -195,21 +209,28 @@ export default function CropRecommendationPage({ onNavigate }) {
               Quick presets
             </span>
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => loadPreset(p.id)}
-                  className="label-typed-sm cursor-pointer border px-2 py-1.5 transition-colors duration-200"
-                  style={{
-                    borderColor: 'var(--rule-strong)',
-                    color: 'var(--ink-soft)',
-                    background: 'transparent',
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
+              {PRESETS.map((p) => {
+                const isActive = activePreset === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => loadPreset(p.id)}
+                    className="label-typed-sm cursor-pointer border px-2.5 py-1.5 transition-all duration-200"
+                    style={{
+                      borderColor: isActive ? 'var(--determ)' : 'var(--rule-strong)',
+                      color: isActive ? 'var(--determ)' : 'var(--ink-soft)',
+                      background: isActive
+                        ? 'color-mix(in oklab, var(--determ) 14%, transparent)'
+                        : 'transparent',
+                      fontWeight: isActive ? 600 : 400,
+                      boxShadow: isActive ? '0 0 0 1px var(--determ)' : 'none',
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         }

@@ -91,69 +91,78 @@ export function getFallbackCropRecommendation(params = {}) {
     ];
   }
 
+  const CROP_CENTROIDS = {
+    Rice: { N: 90, P: 42, K: 43, ph: 6.5, rainfall: 220, temp: 24.5, humidity: 82.0 },
+    Cotton: { N: 120, P: 40, K: 20, ph: 7.2, rainfall: 75, temp: 26.0, humidity: 80.0 },
+    Chickpea: { N: 40, P: 68, K: 80, ph: 7.3, rainfall: 80, temp: 18.5, humidity: 16.5 },
+    Apple: { N: 25, P: 130, K: 200, ph: 6.0, rainfall: 110, temp: 22.0, humidity: 92.0 },
+    Wheat: { N: 60, P: 50, K: 40, ph: 6.8, rainfall: 100, temp: 20.0, humidity: 65.0 },
+  };
+  const target = CROP_CENTROIDS[rec] || CROP_CENTROIDS.Rice;
+
   const featureScores = [
     {
       feature: 'N',
       display_name: 'Nitrogen (N)',
       value: n,
-      optimal_mean: 90,
+      optimal_mean: target.N,
       importance: 0.35,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(n - 90) * 0.4))),
-      status: Math.abs(n - 90) < 30 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(n - target.N) * 0.4))),
+      status: Math.abs(n - target.N) < 25 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'P',
       display_name: 'Phosphorus (P)',
       value: p,
-      optimal_mean: 42,
+      optimal_mean: target.P,
       importance: 0.18,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(p - 42) * 0.5))),
-      status: Math.abs(p - 42) < 20 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(p - target.P) * 0.4))),
+      status: Math.abs(p - target.P) < 20 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'K',
       display_name: 'Potassium (K)',
       value: k,
-      optimal_mean: 43,
+      optimal_mean: target.K,
       importance: 0.15,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(k - 43) * 0.5))),
-      status: Math.abs(k - 43) < 20 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(k - target.K) * 0.4))),
+      status: Math.abs(k - target.K) < 20 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'ph',
       display_name: 'Soil pH',
       value: ph,
-      optimal_mean: 6.5,
+      optimal_mean: target.ph,
       importance: 0.10,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(ph - 6.5) * 15))),
-      status: Math.abs(ph - 6.5) < 1.0 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(ph - target.ph) * 12))),
+      status: Math.abs(ph - target.ph) < 0.8 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'rainfall',
       display_name: 'Rainfall (mm)',
       value: rainfall,
-      optimal_mean: 200,
+      optimal_mean: target.rainfall,
       importance: 0.22,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(rainfall - 200) * 0.2))),
-      status: Math.abs(rainfall - 200) < 60 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(rainfall - target.rainfall) * 0.2))),
+      status: Math.abs(rainfall - target.rainfall) < 45 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'temperature',
       display_name: 'Temperature (°C)',
       value: temp,
-      optimal_mean: 24.5,
+      optimal_mean: target.temp,
       importance: 0.12,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(temp - 24.5) * 2))),
-      status: Math.abs(temp - 24.5) < 6 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(temp - target.temp) * 2))),
+      status: Math.abs(temp - target.temp) < 5 ? 'Optimal' : 'Moderate',
     },
     {
       feature: 'humidity',
       display_name: 'Humidity (%)',
       value: humidity,
-      optimal_mean: 80.0,
+      optimal_mean: target.humidity,
       importance: 0.11,
-      suitability_percent: Math.min(100, Math.max(50, Math.round(100 - Math.abs(humidity - 80) * 1.5))),
-      status: Math.abs(humidity - 80) < 20 ? 'Optimal' : 'Moderate'
+      suitability_percent: Math.min(100, Math.max(60, Math.round(100 - Math.abs(humidity - target.humidity) * 1.5))),
+      status: Math.abs(humidity - target.humidity) < 18 ? 'Optimal' : 'Moderate',
     }
   ];
 
