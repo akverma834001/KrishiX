@@ -673,7 +673,15 @@ textarea.field-box {
   background: transparent;
 }
 
+.spline-static-fallback {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 76% 42%, color-mix(in oklab, var(--sheet) 75%, #78965d) 0%, transparent 62%);
+}
+
 .spline-stage .spline-canvas {
+  position: relative;
   width: 100%;
   height: 100%;
 }
